@@ -13,7 +13,7 @@ const groups = [
     title: "Own a turf",
     links: [
       { href: "/#owners", label: "How it works for owners" },
-      { href: "/register?role=owner", label: "List your turf" },
+      { href: "/register", label: "List your turf" },
     ],
   },
   {

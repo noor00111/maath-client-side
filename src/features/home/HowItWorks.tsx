@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/cn";
 import { photos } from "@/lib/photos";
@@ -28,23 +28,28 @@ const slotHours = [
   { label: "10 PM", state: "free" },
 ] as const;
 
-const reveal = {
-  initial: { opacity: 0, height: 0 },
-  animate: { opacity: 1, height: "auto" },
-  exit: { opacity: 0, height: 0 },
-  transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
-} as const;
+function Reveal({ show, children }: { show: boolean; children: ReactNode }) {
+  return (
+    <div
+      inert={!show}
+      className={cn(
+        "grid transition-[grid-template-rows,opacity] duration-350 ease-out motion-reduce:transition-none",
+        show ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+      )}
+    >
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </div>
+  );
+}
 
 function BookingTicket({ step }: { step: number }) {
   const status = statuses[step];
 
   return (
-    <motion.div
-      layout
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+    <div
       className="min-w-0 overflow-hidden rounded-3xl border border-line bg-white p-5 shadow-[0_24px_60px_-20px_rgb(20_26_17/0.25)] sm:p-7"
     >
-      <motion.div layout="position" className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-soft">Example booking</p>
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
@@ -58,62 +63,52 @@ function BookingTicket({ step }: { step: number }) {
             {status.label}
           </motion.span>
         </AnimatePresence>
-      </motion.div>
+      </div>
 
-      <motion.div layout="position" className="mt-5">
+      <div className="mt-5">
         <p className="font-display text-2xl font-bold tracking-[-0.02em]">
           {step === 0 ? "3 turfs free at 8 PM" : "Banyan Arena"}
         </p>
         <p className="mt-1 text-ink-soft">
           {step === 0 ? "Football · Dhanmondi · Fri 26 Dec" : "Dhanmondi · Fri 26 Dec · 8 PM"}
         </p>
-      </motion.div>
+      </div>
 
-      <AnimatePresence initial={false}>
-        {step >= 1 && (
-          <motion.ul key="hours" {...reveal} className="flex gap-2 overflow-hidden" aria-label="Hours">
-            {slotHours.map((slot) => (
-              <li
-                key={slot.label}
-                className={cn(
-                  "mt-5 flex-1 rounded-full py-2 text-center text-sm font-semibold",
-                  slot.state === "chosen" && "bg-lime text-ink",
-                  slot.state === "free" && "border border-line text-ink",
-                  slot.state === "booked" && "bg-surface text-ink-soft line-through",
-                )}
-              >
-                {slot.label}
-              </li>
-            ))}
-          </motion.ul>
-        )}
-      </AnimatePresence>
+      <Reveal show={step >= 1}>
+        <ul className="flex gap-2" aria-label="Hours">
+          {slotHours.map((slot) => (
+            <li
+              key={slot.label}
+              className={cn(
+                "mt-5 flex-1 rounded-full py-2 text-center text-sm font-semibold",
+                slot.state === "chosen" && "bg-lime text-ink",
+                slot.state === "free" && "border border-line text-ink",
+                slot.state === "booked" && "bg-surface text-ink-soft line-through",
+              )}
+            >
+              {slot.label}
+            </li>
+          ))}
+        </ul>
+      </Reveal>
 
-      <AnimatePresence initial={false}>
-        {step >= 2 && (
-          <motion.div key="payment" {...reveal} className="overflow-hidden">
-            <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl bg-surface px-4 py-3">
-              <div className="min-w-0">
-                <p className="font-semibold">৳2,000 with bKash</p>
-                <p className="text-sm text-ink-soft">Checked with SSLCommerz</p>
-              </div>
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 shrink-0 text-ink">
-                <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" />
-              </svg>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <Reveal show={step >= 2}>
+        <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl bg-surface px-4 py-3">
+          <div className="min-w-0">
+            <p className="font-semibold">৳2,000 with bKash</p>
+            <p className="text-sm text-ink-soft">Checked with SSLCommerz</p>
+          </div>
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 shrink-0 text-ink">
+            <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" />
+          </svg>
+        </div>
+      </Reveal>
 
-      <AnimatePresence initial={false}>
-        {step >= 3 && (
-          <motion.p key="approved" {...reveal} className="overflow-hidden">
-            <span className="mt-5 block font-semibold">The owner approved it. See you on the pitch.</span>
-          </motion.p>
-        )}
-      </AnimatePresence>
+      <Reveal show={step >= 3}>
+        <p className="mt-5 font-semibold">The owner approved it. See you on the pitch.</p>
+      </Reveal>
 
-      <motion.ol layout="position" className="mt-6 grid grid-cols-4 gap-1.5" aria-label="Progress">
+      <ol className="mt-6 grid grid-cols-4 gap-1.5" aria-label="Progress">
         {steps.map((item, index) => (
           <li key={item.title} className="h-1.5 overflow-hidden rounded-full bg-surface">
             <motion.span
@@ -128,8 +123,8 @@ function BookingTicket({ step }: { step: number }) {
             </span>
           </li>
         ))}
-      </motion.ol>
-    </motion.div>
+      </ol>
+    </div>
   );
 }
 

@@ -12,7 +12,13 @@ cp .env.example .env.local
 npm run dev
 ```
 
-The API (`maath-server`) needs to be running as well. Requests to `/api/*` are proxied to it (see `next.config.ts`).
+The API (`maath-server`) needs to be running as well. Requests to `/api/*` are proxied to it (see `next.config.ts`), so the login cookie belongs to this site.
+
+`.env.local`:
+
+- `API_URL` - where the API runs
+- `JWT_SECRET` - the same value as the server, so `src/proxy.ts` can check the login cookie before a dashboard page loads
+- `NEXT_PUBLIC_FIREBASE_*` - the Firebase web app config for Google login. Without them the Google button is hidden
 
 ## Structure
 
@@ -22,4 +28,5 @@ src/
   features/       code grouped by feature
   components/ui/  shared UI components
   lib/            shared setup
+  proxy.ts        protects /dashboard and sends each role to its own dashboard
 ```

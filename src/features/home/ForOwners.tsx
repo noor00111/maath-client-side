@@ -31,7 +31,7 @@ export function ForOwners() {
               </li>
             ))}
           </ul>
-          <ButtonLink href="/register?role=owner" size="lg" className="self-start">
+          <ButtonLink href="/register" size="lg" className="self-start">
             List your turf
           </ButtonLink>
         </div>

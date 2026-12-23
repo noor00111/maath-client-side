@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ButtonLink } from "@/components/ui/Button";
 import { Logo } from "./Logo";
+import { NavAuth } from "./NavAuth";
 
 const links = [
   { href: "/turfs", label: "Find a turf" },
@@ -31,13 +31,8 @@ export function Navbar() {
           ))}
         </ul>
 
-        <div className="hidden items-center gap-2 md:flex">
-          <ButtonLink href="/login" variant="ghost">
-            Log in
-          </ButtonLink>
-          <ButtonLink href="/register" variant="dark">
-            Sign up
-          </ButtonLink>
+        <div className="hidden md:block">
+          <NavAuth />
         </div>
 
         <button
@@ -79,14 +74,7 @@ export function Navbar() {
                   {link.label}
                 </Link>
               ))}
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <ButtonLink href="/login" variant="outline" onClick={close}>
-                  Log in
-                </ButtonLink>
-                <ButtonLink href="/register" variant="dark" onClick={close}>
-                  Sign up
-                </ButtonLink>
-              </div>
+              <NavAuth mobile onNavigate={close} />
             </div>
           </motion.div>
         )}
