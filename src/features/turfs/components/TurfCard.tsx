@@ -1,54 +1,68 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Chip } from "@/components/ui/Chip";
 import { formatTaka } from "@/lib/format";
-import type { TurfSummary } from "../turf.types";
-import { PitchArt } from "./PitchArt";
+import { sportLabel } from "../turf.options";
+import type { TurfCardData } from "../turf.types";
+import { TurfImage } from "./TurfImage";
 
-export function TurfCard({ turf }: { turf: TurfSummary }) {
+type TurfCardProps = {
+  turf: TurfCardData;
+  sizes?: string;
+  priority?: boolean;
+};
+
+export function TurfCard({ turf, sizes = "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw", priority }: TurfCardProps) {
+  const details = [turf.surface, turf.size, turf.hasLights ? "Night lights" : null].filter(Boolean);
+
   return (
-    <article className="group relative flex flex-col">
+    <article className="group relative flex w-full min-w-0 flex-col">
       <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface">
-        {turf.image ? (
-          <Image
-            src={turf.image}
-            alt={turf.imageAlt ?? ""}
-            fill
-            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-            placeholder={typeof turf.image === "string" ? "empty" : "blur"}
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-          />
-        ) : (
-          <PitchArt sport={turf.sports[0]} className="h-full" />
-        )}
+        <TurfImage
+          src={turf.images[0]}
+          alt={`${turf.name} in ${turf.area}`}
+          sport={turf.sports[0] ?? "football"}
+          sizes={sizes}
+          priority={priority}
+          className="transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
+        />
         <p className="absolute top-3 right-3 rounded-full bg-white px-3 py-1 text-sm font-semibold shadow-sm">
           {formatTaka(turf.pricePerHour)}
           <span className="font-normal text-ink-soft">/hr</span>
         </p>
       </div>
       <div className="flex flex-1 flex-col gap-2 px-1 pt-4">
-        <h3 className="text-xl font-semibold">
+        <h3 className="text-xl font-semibold [overflow-wrap:anywhere]">
           <Link href={`/turfs/${turf.slug}`} className="after:absolute after:inset-0">
             {turf.name}
           </Link>
         </h3>
         <p className="text-ink-soft">
-          {turf.area} · {turf.address}
+          {turf.sports.map((sport) => sportLabel[sport]).join(", ")} · {turf.area}, {turf.address}
         </p>
-        <ul className="mt-1 flex flex-wrap gap-2" aria-label="Details">
-          <li>
-            <Chip>{turf.surface}</Chip>
-          </li>
-          <li>
-            <Chip>{turf.size}</Chip>
-          </li>
-          {turf.hasLights && (
-            <li>
-              <Chip>Night lights</Chip>
-            </li>
-          )}
-        </ul>
+        {details.length > 0 && (
+          <ul className="mt-1 flex flex-wrap gap-2" aria-label="Details">
+            {details.map((detail) => (
+              <li key={detail}>
+                <Chip>{detail}</Chip>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </article>
+  );
+}
+
+export function TurfCardSkeleton() {
+  return (
+    <div aria-hidden="true" className="flex flex-col">
+      <div className="aspect-[4/3] animate-pulse rounded-3xl bg-line" />
+      <div className="mt-4 h-6 w-2/3 animate-pulse rounded-full bg-line" />
+      <div className="mt-3 h-4 w-1/2 animate-pulse rounded-full bg-line" />
+      <div className="mt-3 flex gap-2">
+        <div className="h-7 w-24 animate-pulse rounded-full bg-line" />
+        <div className="h-7 w-16 animate-pulse rounded-full bg-line" />
+      </div>
+    </div>
   );
 }

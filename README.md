@@ -20,6 +20,12 @@ The API (`maath-server`) needs to be running as well. Requests to `/api/*` are p
 - `JWT_SECRET` - the same value as the server, so `src/proxy.ts` can check the login cookie before a dashboard page loads
 - `NEXT_PUBLIC_FIREBASE_*` - the Firebase web app config for Google login. Without them the Google button is hidden
 
+## Pages
+
+- `/turfs` - search and filter turfs. The filters live in the URL, so the back button and shared links keep them
+- `/turfs/[slug]` - one turf
+- `/dashboard/owner/turfs` - an owner adds, edits, hides and deletes their turfs
+
 ## Structure
 
 ```

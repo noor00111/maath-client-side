@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/Input";
 import { errorMessage, fieldErrors } from "@/lib/api";
 import { registerSchema, type RegisterValues } from "../auth.validation";
 import { useRegister } from "../useAuth";
-import { FormAlert } from "./FormAlert";
+import { FormAlert } from "@/components/ui/FormAlert";
 import { GoogleButton } from "./GoogleButton";
 import { PasswordInput } from "./PasswordInput";
 

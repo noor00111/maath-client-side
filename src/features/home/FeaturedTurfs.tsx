@@ -1,6 +1,5 @@
 import { ButtonLink } from "@/components/ui/Button";
-import { TurfCard } from "@/features/turfs/components/TurfCard";
-import { sampleTurfs } from "./home.data";
+import { FeaturedGrid } from "./FeaturedGrid";
 import { SectionHeading } from "./SectionHeading";
 
 export function FeaturedTurfs() {
@@ -14,12 +13,7 @@ export function FeaturedTurfs() {
           See all turfs
         </ButtonLink>
       </div>
-      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {sampleTurfs.map((turf) => (
-          <TurfCard key={turf.slug} turf={turf} />
-        ))}
-      </div>
-      <p className="mt-4 text-sm text-ink-soft">Sample listings until turf owners add their own.</p>
+      <FeaturedGrid />
     </section>
   );
 }
