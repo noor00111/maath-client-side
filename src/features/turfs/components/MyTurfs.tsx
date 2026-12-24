@@ -15,6 +15,7 @@ import type { Turf } from "../turf.types";
 import { useMyTurfs, useUpdateTurf } from "../useTurfs";
 import { DeleteTurfDialog } from "./DeleteTurfDialog";
 import { TurfImage } from "./TurfImage";
+import { DashboardHeading } from "@/features/dashboard/DashboardHeading";
 
 function StatusPill({ active }: { active: boolean }) {
   return (
@@ -72,7 +73,7 @@ function TurfRow({ turf, onDelete }: { turf: Turf; onDelete: (turf: Turf) => voi
         <Button variant="ghost" onClick={toggle} disabled={update.isPending}>
           {turf.isActive ? "Hide" : "Show"}
         </Button>
-        <Button variant="ghost" onClick={() => onDelete(turf)} className="text-danger" aria-label={`Delete ${turf.name}`}>
+        <Button variant="ghostDanger" onClick={() => onDelete(turf)} aria-label={`Delete ${turf.name}`}>
           Delete
         </Button>
       </div>
@@ -86,13 +87,11 @@ export function MyTurfs() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <h1 className="font-display text-[clamp(2rem,4vw,3rem)] leading-[1.05] font-bold tracking-[-0.025em]">My turfs</h1>
-          <p className="text-lg text-ink-soft">Edit prices and hours, or hide a turf for a while.</p>
-        </div>
-        <ButtonLink href="/dashboard/owner/turfs/new">Add a turf</ButtonLink>
-      </div>
+      <DashboardHeading
+        title="My turfs"
+        description="Edit prices and hours, or hide a turf for a while."
+        action={<ButtonLink href="/dashboard/owner/turfs/new">Add a turf</ButtonLink>}
+      />
 
       {isPending ? (
         <div aria-busy="true" aria-label="Loading your turfs" className="flex flex-col gap-4">

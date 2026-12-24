@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { toPayload } from "../turf.validation";
 import { useCreateTurf } from "../useTurfs";
 import { TurfForm } from "./TurfForm";
+import { DashboardHeading } from "@/features/dashboard/DashboardHeading";
 
 export function NewTurf() {
   const create = useCreateTurf();
@@ -12,10 +13,7 @@ export function NewTurf() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="font-display text-[clamp(2rem,4vw,3rem)] leading-[1.05] font-bold tracking-[-0.025em]">Add a turf</h1>
-        <p className="text-lg text-ink-soft">Players see these details on the listing and the turf page.</p>
-      </div>
+      <DashboardHeading title="Add a turf" description="Players see these details on the listing and the turf page." />
       <TurfForm
         submitLabel="Add turf"
         pendingLabel="Adding..."

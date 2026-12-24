@@ -14,7 +14,7 @@ import type { TurfFilters as Filters } from "../turf.types";
 import { countActive, useTurfFilters } from "../useTurfFilters";
 import { useTurfs } from "../useTurfs";
 import { Pagination } from "@/components/ui/Pagination";
-import { SearchField } from "./SearchField";
+import { SearchField } from "@/components/ui/SearchField";
 import { TurfCard, TurfCardSkeleton } from "./TurfCard";
 import { TurfFilters } from "./TurfFilters";
 
@@ -84,7 +84,12 @@ export function TurfBrowser() {
       </div>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <SearchField value={filters.search ?? ""} onCommit={commitSearch} />
+        <SearchField
+          value={filters.search ?? ""}
+          onCommit={commitSearch}
+          label="Search turfs"
+          placeholder="Search by name, area or road"
+        />
         <div className="flex gap-3">
           <Button
             variant="outline"

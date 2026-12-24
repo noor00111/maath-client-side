@@ -81,11 +81,7 @@ export function DeleteTurfDialog({ turf, onClose }: DeleteTurfDialogProps) {
               </Button>
             ) : null}
             {!hasBookings && (
-              <Button
-                onClick={confirmDelete}
-                disabled={remove.isPending}
-                className="border-danger bg-danger text-white hover:bg-danger/90"
-              >
+              <Button variant="danger" onClick={confirmDelete} disabled={remove.isPending}>
                 {remove.isPending ? "Deleting..." : "Delete turf"}
               </Button>
             )}

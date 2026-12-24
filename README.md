@@ -23,10 +23,19 @@ The API (`maath-server`) needs to be running as well. Requests to `/api/*` are p
 ## Pages
 
 - `/turfs` - search and filter turfs. The filters live in the URL, so the back button and shared links keep them
-- `/turfs/[slug]` - one turf. Pick a day and a free hour, then hold it. The picked day and hour live in the URL, so they survive logging in
-- `/dashboard/player/bookings` - a player's bookings with their status. Unpaid ones can be edited or cancelled
+- `/turfs/[slug]` - one turf. Pick a day and a free hour, hold it, then pay through SSLCommerz. The picked day and hour live in the URL, so they survive logging in
+- `/payment/success`, `/payment/failed`, `/payment/cancelled` - where SSLCommerz sends the player back. The page loads the booking from the API and shows what really happened, not what the URL says
+- `/dashboard/player` - the next game, hours played, money spent and bookings waiting for payment
+- `/dashboard/player/bookings` - a player's bookings with their status. Unpaid ones can be paid, edited or cancelled
+- `/dashboard/owner` - this month's revenue, requests to answer, games today, the busiest hour and a chart of bookings per day
 - `/dashboard/owner/turfs` - an owner adds, edits, hides and deletes their turfs
 - `/dashboard/owner/bookings` - bookings on the owner's turfs. Approve or decline paid ones, mark played ones completed
+- `/dashboard/admin` - totals for users, turfs, bookings and revenue, a revenue chart for the last 6 months and a warning when a payment needs a refund
+- `/dashboard/admin/users` - search users, make a player a turf owner, block or unblock an account
+- `/dashboard/admin/bookings` - every booking, filtered by status
+- `/dashboard/admin/payments` - every payment. The Refund due tab lists players who paid for a game that won't happen
+
+Each dashboard menu only shows the pages for that role. If an admin blocks someone or changes their role, the next request that fails sends them to login or to their new dashboard. Charts use Recharts, and the numbers count up once with Motion (they appear straight away when reduced motion is on).
 
 ## Structure
 

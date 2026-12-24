@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
+import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -8,6 +9,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/features/auth/useAuth";
+import { PayButton } from "@/features/payments/components/PayButton";
 import type { TurfDetails } from "@/features/turfs/turf.types";
 import { errorMessage, errorStatus } from "@/lib/api";
 import { formatDay, formatTime, nextDays } from "@/lib/dates";
@@ -215,15 +217,24 @@ export function BookingPanel({ turf }: { turf: TurfDetails }) {
                   {turf.name}, {formatDay(held.bookingDate)}, {hourRange(held.startHour)}.
                 </p>
                 <p className="text-ink-soft">
-                  Pay {formatTaka(held.amount)} before then to keep it. Online payment is being added next, so for now
-                  the booking waits in My bookings.
+                  Pay before then to keep it. You&apos;ll pay on SSLCommerz with a card, bKash or Nagad, then come back here.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-3">
-                <ButtonLink href="/dashboard/player/bookings">See my bookings</ButtonLink>
-                <Button variant="ghost" onClick={bookAnother}>
+              <PayButton bookingId={held.id} amount={held.amount} size="lg" />
+              <div className="flex flex-wrap gap-x-5 gap-y-2">
+                <Link
+                  href="/dashboard/player/bookings"
+                  className="font-semibold text-ink-soft underline-offset-4 hover:text-ink hover:underline"
+                >
+                  Pay later from My bookings
+                </Link>
+                <button
+                  type="button"
+                  onClick={bookAnother}
+                  className="font-semibold text-ink-soft underline-offset-4 hover:text-ink hover:underline"
+                >
                   Book another hour
-                </Button>
+                </button>
               </div>
             </>
           )}

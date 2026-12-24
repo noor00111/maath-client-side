@@ -24,7 +24,12 @@ const sections: Record<Role, { href: string; label: string }[]> = {
     { href: "/dashboard/owner/turfs", label: "My turfs" },
     { href: "/dashboard/owner/bookings", label: "Booking requests" },
   ],
-  ADMIN: [{ href: "/dashboard/admin", label: "Overview" }],
+  ADMIN: [
+    { href: "/dashboard/admin", label: "Overview" },
+    { href: "/dashboard/admin/users", label: "Users" },
+    { href: "/dashboard/admin/bookings", label: "Bookings" },
+    { href: "/dashboard/admin/payments", label: "Payments" },
+  ],
 };
 
 function DashboardNav({ role, pathname }: { role: Role; pathname: string }) {

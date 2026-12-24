@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "dark" | "outline" | "ghost";
+type Variant = "primary" | "dark" | "outline" | "ghost" | "danger" | "ghostDanger";
 type Size = "md" | "lg";
 
 const variants: Record<Variant, string> = {
@@ -10,6 +10,8 @@ const variants: Record<Variant, string> = {
   dark: "bg-ink text-white hover:bg-ink-soft",
   outline: "border-2 border-ink text-ink hover:bg-ink hover:text-white",
   ghost: "text-ink hover:bg-surface",
+  danger: "border-2 border-danger bg-danger text-white hover:bg-danger/90",
+  ghostDanger: "text-danger hover:bg-danger/10",
 };
 
 const sizes: Record<Size, string> = {

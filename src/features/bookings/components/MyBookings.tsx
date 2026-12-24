@@ -9,6 +9,9 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Pagination } from "@/components/ui/Pagination";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { DashboardHeading } from "@/features/dashboard/DashboardHeading";
+import { PayButton } from "@/features/payments/components/PayButton";
+import { latestPayment, paidButLost } from "@/features/payments/payment.options";
 import { TurfImage } from "@/features/turfs/components/TurfImage";
 import { errorMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -29,6 +32,15 @@ const statusHint: Partial<Record<BookingStatus, string>> = {
   EXPIRED: "It wasn't paid within 30 minutes, so the hour went back on sale.",
 };
 
+function hintFor(booking: PlayerBooking) {
+  if (paidButLost(booking)) {
+    return `Your payment came in after the hold ran out and someone else took the hour. Your ${formatTaka(booking.amount)} will be refunded.`;
+  }
+  const method = latestPayment(booking)?.method;
+  if (booking.status === "PAID" && method) return `Paid with ${method}. The owner will approve it soon.`;
+  return statusHint[booking.status];
+}
+
 function teamLine(booking: PlayerBooking) {
   const players = booking.players ? `${booking.players} players` : null;
   return [booking.teamName, players].filter(Boolean).join(", ") || "Not added";
@@ -38,6 +50,7 @@ function BookingCard({ booking, onEdit }: { booking: PlayerBooking; onEdit: (boo
   const cancel = useCancelBooking();
   const [confirming, setConfirming] = useState(false);
 
+  const hint = hintFor(booking);
   const facts = [
     { label: "Day", value: formatDay(booking.bookingDate) },
     { label: "Time", value: hourRange(booking.startHour) },
@@ -105,11 +118,7 @@ function BookingCard({ booking, onEdit }: { booking: PlayerBooking; onEdit: (boo
             <div className="flex flex-wrap gap-2">
               {confirming ? (
                 <>
-                  <Button
-                    onClick={cancelBooking}
-                    disabled={cancel.isPending}
-                    className="border-danger bg-danger text-white hover:bg-danger/90"
-                  >
+                  <Button variant="danger" onClick={cancelBooking} disabled={cancel.isPending}>
                     {cancel.isPending ? "Cancelling..." : "Yes, cancel"}
                   </Button>
                   <Button variant="ghost" onClick={() => setConfirming(false)} className="hover:bg-white">
@@ -118,10 +127,11 @@ function BookingCard({ booking, onEdit }: { booking: PlayerBooking; onEdit: (boo
                 </>
               ) : (
                 <>
+                  <PayButton bookingId={booking.id} amount={booking.amount} />
                   <Button variant="outline" onClick={() => onEdit(booking)}>
                     Edit details
                   </Button>
-                  <Button variant="ghost" onClick={() => setConfirming(true)} className="text-danger hover:bg-white">
+                  <Button variant="ghostDanger" onClick={() => setConfirming(true)}>
                     Cancel booking
                   </Button>
                 </>
@@ -129,7 +139,7 @@ function BookingCard({ booking, onEdit }: { booking: PlayerBooking; onEdit: (boo
             </div>
           </div>
         ) : (
-          statusHint[booking.status] && <p className="text-ink-soft">{statusHint[booking.status]}</p>
+          hint && <p className="text-ink-soft">{hint}</p>
         )}
       </div>
     </li>
@@ -146,13 +156,11 @@ export function MyBookings() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <h1 className="font-display text-[clamp(2rem,4vw,3rem)] leading-[1.05] font-bold tracking-[-0.025em]">My bookings</h1>
-          <p className="text-lg text-ink-soft">Every hour you&apos;ve held, paid for or played, newest game first.</p>
-        </div>
-        <ButtonLink href="/turfs">Book another hour</ButtonLink>
-      </div>
+      <DashboardHeading
+        title="My bookings"
+        description="Every hour you've held, paid for or played, newest game first."
+        action={<ButtonLink href="/turfs">Book another hour</ButtonLink>}
+      />
 
       {isPending ? (
         <div aria-busy="true" aria-label="Loading your bookings" className="flex flex-col gap-4">

@@ -10,6 +10,7 @@ import { errorMessage, errorStatus } from "@/lib/api";
 import { toPayload } from "../turf.validation";
 import { useMyTurf, useUpdateTurf } from "../useTurfs";
 import { TurfForm, turfToValues } from "./TurfForm";
+import { DashboardHeading } from "@/features/dashboard/DashboardHeading";
 
 export function EditTurf({ id }: { id: string }) {
   const { data: turf, isPending, isError, error, refetch } = useMyTurf(id);
@@ -40,12 +41,7 @@ export function EditTurf({ id }: { id: string }) {
 
   return (
     <div className="flex max-w-3xl flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="font-display text-[clamp(2rem,4vw,3rem)] leading-[1.05] font-bold tracking-[-0.025em] [overflow-wrap:anywhere]">
-          Edit {turf.name}
-        </h1>
-        <p className="text-lg text-ink-soft">Changes show up for players straight away.</p>
-      </div>
+      <DashboardHeading title={`Edit ${turf.name}`} description="Changes show up for players straight away." />
       <TurfForm
         key={turf.updatedAt}
         initialValues={turfToValues(turf)}

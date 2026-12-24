@@ -1,21 +1,23 @@
 "use client";
 
 import { useId } from "react";
-import { useDebouncedField } from "../useDebouncedField";
+import { useDebouncedField } from "@/lib/useDebouncedField";
 
 type SearchFieldProps = {
   value: string;
   onCommit: (value: string) => void;
+  label: string;
+  placeholder: string;
 };
 
-export function SearchField({ value, onCommit }: SearchFieldProps) {
+export function SearchField({ value, onCommit, label, placeholder }: SearchFieldProps) {
   const id = useId();
   const [text, setText] = useDebouncedField(value, onCommit, 350);
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
       <label htmlFor={id} className="sr-only">
-        Search turfs
+        {label}
       </label>
       <div className="flex h-14 items-center gap-3 rounded-full border-2 border-line bg-white px-5 focus-within:border-ink">
         <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0 text-ink-soft">
@@ -28,7 +30,7 @@ export function SearchField({ value, onCommit }: SearchFieldProps) {
           value={text}
           maxLength={100}
           autoComplete="off"
-          placeholder="Search by name, area or road"
+          placeholder={placeholder}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter") onCommit(text.trim());

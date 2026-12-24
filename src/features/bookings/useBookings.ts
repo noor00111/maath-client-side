@@ -1,15 +1,20 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { errorStatus } from "@/lib/api";
 import * as bookingsApi from "./bookings.api";
 import type { BookingDetails, OwnerAction, OwnerFilters } from "./booking.types";
+
+const closedFor = (error: unknown) => [401, 403, 404].includes(errorStatus(error) ?? 0);
 
 export const bookingKeys = {
   all: ["bookings"] as const,
   slots: (turfId: string, date: string) => ["bookings", "slots", turfId, date] as const,
   tonight: ["bookings", "tonight"] as const,
   mine: (page: number) => ["bookings", "mine", page] as const,
+  one: (id: string) => ["bookings", "one", id] as const,
   owner: (filters: OwnerFilters) => ["bookings", "owner", filters] as const,
+  admin: (filters: OwnerFilters) => ["bookings", "admin", filters] as const,
 };
 
 export function useSlots(turfId: string, date: string | null) {
@@ -34,6 +39,16 @@ export function useMyBookings(page: number) {
   });
 }
 
+export function useMyBooking(id: string | null, waitForPayment: boolean) {
+  return useQuery({
+    queryKey: bookingKeys.one(id ?? ""),
+    queryFn: () => bookingsApi.getMyBooking(id as string),
+    enabled: Boolean(id),
+    retry: (count, error) => !closedFor(error) && count < 2,
+    refetchInterval: (query) => (waitForPayment && query.state.data?.status === "PENDING" ? 2500 : false),
+  });
+}
+
 export function useOwnerBookings(filters: OwnerFilters) {
   return useQuery({
     queryKey: bookingKeys.owner(filters),
@@ -42,9 +57,20 @@ export function useOwnerBookings(filters: OwnerFilters) {
   });
 }
 
+export function useAllBookings(filters: OwnerFilters) {
+  return useQuery({
+    queryKey: bookingKeys.admin(filters),
+    queryFn: () => bookingsApi.listAllBookings(filters),
+    placeholderData: keepPreviousData,
+  });
+}
+
 function useRefreshBookings() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: bookingKeys.all });
+  return () => {
+    queryClient.invalidateQueries({ queryKey: bookingKeys.all });
+    queryClient.invalidateQueries({ queryKey: ["stats"] });
+  };
 }
 
 export function useCreateBooking() {

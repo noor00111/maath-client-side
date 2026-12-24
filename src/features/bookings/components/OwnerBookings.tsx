@@ -1,22 +1,22 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { FilterTabs } from "@/components/ui/FilterTabs";
 import { Pagination } from "@/components/ui/Pagination";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { DashboardHeading } from "@/features/dashboard/DashboardHeading";
 import { errorMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { formatDay, slotHasEnded } from "@/lib/dates";
-import { formatTaka } from "@/lib/format";
-import { hourRange, ownerStatusFilters, statusLabel } from "../booking.options";
+import { slotHasEnded } from "@/lib/dates";
+import { ownerStatusFilters, statusLabel } from "../booking.options";
 import type { BookingStatus, OwnerAction, OwnerBooking } from "../booking.types";
 import { useChangeBookingStatus, useOwnerBookings } from "../useBookings";
-import { StatusBadge } from "./StatusBadge";
+import { TurfBookingCard } from "./TurfBookingCard";
 
 const done: Record<OwnerAction, string> = {
   APPROVED: "Booking approved",
@@ -49,11 +49,7 @@ function Actions({ booking }: { booking: OwnerBooking }) {
       return (
         <div className="flex flex-wrap items-center gap-2">
           <p className="mr-2">Decline this booking?</p>
-          <Button
-            onClick={() => act("DECLINED")}
-            disabled={change.isPending}
-            className="border-danger bg-danger text-white hover:bg-danger/90"
-          >
+          <Button variant="danger" onClick={() => act("DECLINED")} disabled={change.isPending}>
             {change.isPending ? "Declining..." : "Yes, decline"}
           </Button>
           <Button variant="ghost" onClick={() => setConfirming(false)}>
@@ -68,7 +64,7 @@ function Actions({ booking }: { booking: OwnerBooking }) {
         <Button onClick={() => act("APPROVED")} disabled={change.isPending}>
           {change.isPending ? "Approving..." : "Approve"}
         </Button>
-        <Button variant="ghost" onClick={() => setConfirming(true)} className="text-danger">
+        <Button variant="ghostDanger" onClick={() => setConfirming(true)}>
           Decline
         </Button>
       </div>
@@ -93,52 +89,6 @@ function Actions({ booking }: { booking: OwnerBooking }) {
   return null;
 }
 
-function BookingRow({ booking }: { booking: OwnerBooking }) {
-  const team = [booking.teamName, booking.players ? `${booking.players} players` : null].filter(Boolean).join(", ");
-
-  return (
-    <li className="flex flex-col gap-4 rounded-3xl bg-white p-5 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-xl font-semibold">
-            {formatDay(booking.bookingDate)}, {hourRange(booking.startHour)}
-          </h2>
-          <p className="text-ink-soft">
-            <Link href={`/turfs/${booking.turf.slug}`} className="font-semibold text-ink hover:underline hover:underline-offset-4">
-              {booking.turf.name}
-            </Link>{" "}
-            · {formatTaka(booking.amount)}
-          </p>
-        </div>
-        <StatusBadge status={booking.status} />
-      </div>
-
-      <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-3">
-        <div className="min-w-0">
-          <dt className="text-sm text-ink-soft">Player</dt>
-          <dd className="font-semibold [overflow-wrap:anywhere]">{booking.player.name}</dd>
-        </div>
-        <div className="min-w-0">
-          <dt className="text-sm text-ink-soft">Contact</dt>
-          <dd className="font-semibold [overflow-wrap:anywhere]">
-            <a href={`mailto:${booking.player.email}`} className="hover:underline hover:underline-offset-4">
-              {booking.player.email}
-            </a>
-            {booking.player.phone && <span className="block">{booking.player.phone}</span>}
-          </dd>
-        </div>
-        <div className="min-w-0">
-          <dt className="text-sm text-ink-soft">Team</dt>
-          <dd className="font-semibold [overflow-wrap:anywhere]">{team || "Not added"}</dd>
-        </div>
-      </dl>
-
-      {booking.note && <p className="text-ink-soft [overflow-wrap:anywhere]">Note: {booking.note}</p>}
-      <Actions booking={booking} />
-    </li>
-  );
-}
-
 export function OwnerBookings() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -159,33 +109,19 @@ export function OwnerBookings() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="font-display text-[clamp(2rem,4vw,3rem)] leading-[1.05] font-bold tracking-[-0.025em]">
-          Booking requests
-        </h1>
-        <p className="max-w-2xl text-lg text-ink-soft">
-          Approve paid bookings, decline the ones you can&apos;t host, and mark games completed after they&apos;re played.
-        </p>
-      </div>
+      <DashboardHeading
+        title="Booking requests"
+        description="Approve paid bookings, decline the ones you can't host, and mark games completed after they're played."
+      />
 
-      <nav aria-label="Filter by status" className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1">
-        {ownerStatusFilters.map((filter) => {
-          const active = filter.value === status;
-          return (
-            <Link
-              key={filter.label}
-              href={hrefFor({ status: filter.value })}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "inline-flex min-h-10 shrink-0 items-center rounded-full border-2 px-4 text-sm font-semibold transition-colors",
-                active ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink",
-              )}
-            >
-              {filter.label}
-            </Link>
-          );
-        })}
-      </nav>
+      <FilterTabs
+        label="Filter by status"
+        tabs={ownerStatusFilters.map((filter) => ({
+          label: filter.label,
+          href: hrefFor({ status: filter.value }),
+          active: filter.value === status,
+        }))}
+      />
 
       {isPending ? (
         <div aria-busy="true" aria-label="Loading bookings" className="flex flex-col gap-4">
@@ -219,7 +155,9 @@ export function OwnerBookings() {
           </p>
           <ul className={cn("flex flex-col gap-4 transition-opacity", isPlaceholderData && "opacity-60")}>
             {data.bookings.map((booking) => (
-              <BookingRow key={booking.id} booking={booking} />
+              <TurfBookingCard key={booking.id} booking={booking}>
+                <Actions booking={booking} />
+              </TurfBookingCard>
             ))}
           </ul>
           <Pagination page={page} totalPages={data.meta.totalPages} hrefFor={(next) => hrefFor({ status, page: next })} />

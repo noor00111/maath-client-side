@@ -2,6 +2,15 @@ import type { Sport } from "@/features/turfs/turf.types";
 
 export type BookingStatus = "PENDING" | "PAID" | "APPROVED" | "COMPLETED" | "DECLINED" | "CANCELLED" | "EXPIRED";
 
+export type PaymentStatus = "INITIATED" | "VALID" | "FAILED" | "CANCELLED";
+
+export type PaymentSummary = {
+  status: PaymentStatus;
+  method: string | null;
+  amount: number;
+  paidAt: string | null;
+};
+
 export type OwnerAction = "APPROVED" | "DECLINED" | "COMPLETED";
 
 export type Slot = {
@@ -27,11 +36,13 @@ export type Booking = {
 
 export type PlayerBooking = Booking & {
   turf: { id: string; slug: string; name: string; area: string; address: string; sports: Sport[]; images: string[] };
+  payments: PaymentSummary[];
 };
 
 export type OwnerBooking = Booking & {
   turf: { id: string; slug: string; name: string; area: string };
   player: { name: string; email: string; phone: string | null };
+  payments: PaymentSummary[];
 };
 
 export type OpenTonight = {

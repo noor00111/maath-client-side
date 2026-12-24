@@ -4,7 +4,7 @@ import { useCallback, useId } from "react";
 import { Select } from "@/components/ui/Select";
 import { AREAS, SPORTS } from "../turf.options";
 import type { TurfFilters as Filters } from "../turf.types";
-import { useDebouncedField } from "../useDebouncedField";
+import { useDebouncedField } from "@/lib/useDebouncedField";
 import { Pill } from "./Pill";
 
 type TurfFiltersProps = {
