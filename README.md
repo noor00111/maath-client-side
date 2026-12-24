@@ -40,6 +40,18 @@ Each dashboard menu only shows the pages for that role. If an admin blocks someo
 
 Every page that loads data has a loading skeleton, an empty state and an error state with a Try again button. Unknown URLs get a 404 page, and a page that crashes shows an error page with Try again (`error.tsx`) without losing the menu.
 
+## Deploy (Vercel)
+
+Import the repo in Vercel and set these before the first deploy:
+
+- `API_URL` - the Render address, like `https://maath-server.onrender.com` (no `/api`, no slash at the end). The `/api` rewrite is built from it, so change it only with a redeploy
+- `JWT_SECRET` - the same value as the server
+- `NEXT_PUBLIC_FIREBASE_*` - the same values as `.env.local`
+
+The build stops with a clear message if `API_URL` or `JWT_SECRET` is missing. Add the Vercel domain to Firebase Authentication > Settings > Authorized domains, or Google login is refused.
+
+Because the browser only talks to the Vercel site, the login cookie belongs to the `vercel.app` domain and stays `SameSite=Lax`, and reloading a dashboard page works.
+
 ## Structure
 
 ```

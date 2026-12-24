@@ -20,7 +20,10 @@ export function errorStatus(error: unknown) {
 
 export function errorMessage(error: unknown, fallback = "Something went wrong. Please try again.") {
   if (axios.isAxiosError(error) && !error.response) return "Can't reach the server. Check your connection.";
-  return errorBody(error)?.message ?? fallback;
+  const message = errorBody(error)?.message;
+  if (message) return message;
+  if ((errorStatus(error) ?? 0) >= 500) return "The server isn't answering right now. Try again in a minute.";
+  return fallback;
 }
 
 export function fieldErrors(error: unknown) {
