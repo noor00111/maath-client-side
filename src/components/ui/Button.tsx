@@ -45,3 +45,9 @@ type ButtonLinkProps = ComponentProps<typeof Link> & StyleProps;
 export function ButtonLink({ variant, size, className, ...props }: ButtonLinkProps) {
   return <Link className={buttonClasses({ variant, size }, className)} {...props} />;
 }
+
+type ButtonAnchorProps = ComponentProps<"a"> & StyleProps;
+
+export function ButtonAnchor({ variant, size, className, ...props }: ButtonAnchorProps) {
+  return <a className={buttonClasses({ variant, size }, className)} {...props} />;
+}

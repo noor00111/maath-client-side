@@ -1,3 +1,4 @@
+import type { ReviewSummary } from "@/features/reviews/review.types";
 import type { Sport } from "@/features/turfs/turf.types";
 
 export type BookingStatus = "PENDING" | "PAID" | "APPROVED" | "COMPLETED" | "DECLINED" | "CANCELLED" | "EXPIRED";
@@ -37,6 +38,7 @@ export type Booking = {
 export type PlayerBooking = Booking & {
   turf: { id: string; slug: string; name: string; area: string; address: string; sports: Sport[]; images: string[] };
   payments: PaymentSummary[];
+  review: ReviewSummary | null;
 };
 
 export type OwnerBooking = Booking & {

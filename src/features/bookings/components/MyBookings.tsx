@@ -11,7 +11,11 @@ import { Pagination } from "@/components/ui/Pagination";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { DashboardHeading } from "@/features/dashboard/DashboardHeading";
 import { PayButton } from "@/features/payments/components/PayButton";
+import { ReceiptLink } from "@/features/payments/components/ReceiptLink";
 import { latestPayment, paidButLost } from "@/features/payments/payment.options";
+import { ReviewDialog } from "@/features/reviews/components/ReviewDialog";
+import { Stars } from "@/features/reviews/components/Stars";
+import type { ReviewTarget } from "@/features/reviews/review.types";
 import { TurfImage } from "@/features/turfs/components/TurfImage";
 import { errorMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -37,6 +41,7 @@ function hintFor(booking: PlayerBooking) {
     return `Your payment came in after the hold ran out and someone else took the hour. Your ${formatTaka(booking.amount)} will be refunded.`;
   }
   const method = latestPayment(booking)?.method;
+  if (booking.status === "COMPLETED" && !booking.review) return "You played this one. How was it?";
   if (booking.status === "PAID" && method) return `Paid with ${method}. The owner will approve it soon.`;
   return statusHint[booking.status];
 }
@@ -46,7 +51,57 @@ function teamLine(booking: PlayerBooking) {
   return [booking.teamName, players].filter(Boolean).join(", ") || "Not added";
 }
 
-function BookingCard({ booking, onEdit }: { booking: PlayerBooking; onEdit: (booking: PlayerBooking) => void }) {
+function gameLabel(booking: PlayerBooking) {
+  return `${formatDay(booking.bookingDate)}, ${hourRange(booking.startHour)}`;
+}
+
+function reviewTarget(booking: PlayerBooking): ReviewTarget {
+  return { bookingId: booking.id, turfName: booking.turf.name, game: gameLabel(booking), review: booking.review };
+}
+
+type AfterBookingProps = {
+  booking: PlayerBooking;
+  hint?: string;
+  onReview: (target: ReviewTarget) => void;
+};
+
+function AfterBooking({ booking, hint, onReview }: AfterBookingProps) {
+  const paid = latestPayment(booking)?.status === "VALID";
+  const played = booking.status === "COMPLETED";
+  if (!hint && !paid && !played) return null;
+
+  return (
+    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-1">
+        {hint && <p className="text-ink-soft">{hint}</p>}
+        {booking.review && (
+          <p className="flex flex-wrap items-center gap-2">
+            <span className="text-ink-soft">Your review</span>
+            <Stars rating={booking.review.rating} size="sm" />
+          </p>
+        )}
+      </div>
+      {(paid || played) && (
+        <div className="flex flex-wrap gap-2">
+          {played && (
+            <Button variant={booking.review ? "outline" : "primary"} onClick={() => onReview(reviewTarget(booking))}>
+              {booking.review ? "Edit review" : "Rate this game"}
+            </Button>
+          )}
+          {paid && <ReceiptLink bookingId={booking.id} />}
+        </div>
+      )}
+    </div>
+  );
+}
+
+type BookingCardProps = {
+  booking: PlayerBooking;
+  onEdit: (booking: PlayerBooking) => void;
+  onReview: (target: ReviewTarget) => void;
+};
+
+function BookingCard({ booking, onEdit, onReview }: BookingCardProps) {
   const cancel = useCancelBooking();
   const [confirming, setConfirming] = useState(false);
 
@@ -139,7 +194,7 @@ function BookingCard({ booking, onEdit }: { booking: PlayerBooking; onEdit: (boo
             </div>
           </div>
         ) : (
-          hint && <p className="text-ink-soft">{hint}</p>
+          <AfterBooking booking={booking} hint={hint} onReview={onReview} />
         )}
       </div>
     </li>
@@ -153,6 +208,7 @@ export function MyBookings() {
   const page = Number.isInteger(pageParam) && pageParam > 1 ? pageParam : 1;
   const { data, isPending, isError, error, refetch, isPlaceholderData } = useMyBookings(page);
   const [editing, setEditing] = useState<PlayerBooking | null>(null);
+  const [reviewing, setReviewing] = useState<ReviewTarget | null>(null);
 
   return (
     <div className="flex flex-col gap-8">
@@ -187,7 +243,7 @@ export function MyBookings() {
         <>
           <ul className={cn("flex flex-col gap-4 transition-opacity", isPlaceholderData && "opacity-60")}>
             {data.bookings.map((booking) => (
-              <BookingCard key={booking.id} booking={booking} onEdit={setEditing} />
+              <BookingCard key={booking.id} booking={booking} onEdit={setEditing} onReview={setReviewing} />
             ))}
           </ul>
           <Pagination
@@ -199,6 +255,7 @@ export function MyBookings() {
       )}
 
       <EditBookingDialog booking={editing} onClose={() => setEditing(null)} />
+      <ReviewDialog target={reviewing} onClose={() => setReviewing(null)} />
     </div>
   );
 }

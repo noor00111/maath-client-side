@@ -15,6 +15,7 @@ import { formatDay, formatTime } from "@/lib/dates";
 import { formatTaka } from "@/lib/format";
 import { latestPayment, paidButLost } from "../payment.options";
 import { PayButton } from "./PayButton";
+import { ReceiptLink } from "./ReceiptLink";
 
 export type Outcome = "success" | "failed" | "cancelled";
 
@@ -63,9 +64,7 @@ function viewFor(booking: PlayerBooking, outcome: Outcome, checking: boolean): V
         actions: (
           <>
             <ButtonLink href={MY_BOOKINGS}>See my bookings</ButtonLink>
-            <ButtonLink href={`/turfs/${booking.turf.slug}`} variant="ghost">
-              Back to the turf
-            </ButtonLink>
+            <ReceiptLink bookingId={booking.id} />
           </>
         ),
       };

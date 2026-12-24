@@ -5,6 +5,8 @@ import { ButtonLink } from "@/components/ui/Button";
 import { BookingPanel } from "@/features/bookings/components/BookingPanel";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { RatingSummary } from "@/features/reviews/components/Stars";
+import { TurfReviews } from "@/features/reviews/components/TurfReviews";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { errorMessage, errorStatus } from "@/lib/api";
 import { formatHour, formatTaka } from "@/lib/format";
@@ -98,6 +100,11 @@ export function TurfDetailsView({ slug }: { slug: string }) {
               <p className="text-lg text-ink-soft">
                 {turf.area}, {turf.address}
               </p>
+              {turf.reviewCount > 0 && (
+                <a href="#reviews" className="self-start hover:underline hover:underline-offset-4">
+                  <RatingSummary ratingAvg={turf.ratingAvg} reviewCount={turf.reviewCount} />
+                </a>
+              )}
             </div>
 
             <div className="flex flex-col gap-6 rounded-3xl bg-surface p-6 sm:p-7">
@@ -109,7 +116,7 @@ export function TurfDetailsView({ slug }: { slug: string }) {
             </div>
           </div>
 
-          <div className="min-w-0 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-start">
+          <div className="min-w-0 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:self-start">
             <BookingPanel turf={turf} />
           </div>
 
@@ -127,6 +134,13 @@ export function TurfDetailsView({ slug }: { slug: string }) {
               Listed by <span className="font-semibold text-ink">{turf.owner.name}</span>
             </p>
           </section>
+
+          <TurfReviews
+            turfId={turf.id}
+            ratingAvg={turf.ratingAvg}
+            reviewCount={turf.reviewCount}
+            className="min-w-0 lg:col-start-1 lg:row-start-4"
+          />
         </article>
       )}
     </div>

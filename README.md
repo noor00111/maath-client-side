@@ -26,7 +26,8 @@ The API (`maath-server`) needs to be running as well. Requests to `/api/*` are p
 - `/turfs/[slug]` - one turf. Pick a day and a free hour, hold it, then pay through SSLCommerz. The picked day and hour live in the URL, so they survive logging in
 - `/payment/success`, `/payment/failed`, `/payment/cancelled` - where SSLCommerz sends the player back. The page loads the booking from the API and shows what really happened, not what the URL says
 - `/dashboard/player` - the next game, hours played, money spent and bookings waiting for payment
-- `/dashboard/player/bookings` - a player's bookings with their status. Unpaid ones can be paid, edited or cancelled
+- `/dashboard/player/bookings` - a player's bookings with their status. Unpaid ones can be paid, edited or cancelled. Paid ones have a PDF receipt, and played ones can be rated
+- `/dashboard/player/reviews` - a player's reviews, which they can edit or delete
 - `/dashboard/owner` - this month's revenue, requests to answer, games today, the busiest hour and a chart of bookings per day
 - `/dashboard/owner/turfs` - an owner adds, edits, hides and deletes their turfs
 - `/dashboard/owner/bookings` - bookings on the owner's turfs. Approve or decline paid ones, mark played ones completed
@@ -36,6 +37,8 @@ The API (`maath-server`) needs to be running as well. Requests to `/api/*` are p
 - `/dashboard/admin/payments` - every payment. The Refund due tab lists players who paid for a game that won't happen
 
 Each dashboard menu only shows the pages for that role. If an admin blocks someone or changes their role, the next request that fails sends them to login or to their new dashboard. Charts use Recharts, and the numbers count up once with Motion (they appear straight away when reduced motion is on).
+
+Every page that loads data has a loading skeleton, an empty state and an error state with a Try again button. Unknown URLs get a 404 page, and a page that crashes shows an error page with Try again (`error.tsx`) without losing the menu.
 
 ## Structure
 

@@ -53,3 +53,9 @@ export function formatMonth(month: string, style: "long" | "short" = "long") {
   const day = utcDay(`${month}-01`);
   return (style === "long" ? monthLongFormat : monthShortFormat).format(day);
 }
+
+const fullDateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });
+
+export function formatDate(iso: string) {
+  return fullDateFormat.format(new Date(iso));
+}

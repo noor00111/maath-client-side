@@ -1,3 +1,6 @@
+"use client";
+
+import { motion, useIsPresent } from "motion/react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatDay } from "@/lib/dates";
@@ -5,6 +8,7 @@ import { formatTaka } from "@/lib/format";
 import { hourRange } from "../booking.options";
 import type { OwnerBooking } from "../booking.types";
 import { StatusBadge } from "./StatusBadge";
+import { rowMotion } from "@/lib/rowMotion";
 
 function paymentLine(booking: OwnerBooking) {
   const payment = booking.payments[0];
@@ -16,9 +20,10 @@ function paymentLine(booking: OwnerBooking) {
 export function TurfBookingCard({ booking, children }: { booking: OwnerBooking; children?: ReactNode }) {
   const team = [booking.teamName, booking.players ? `${booking.players} players` : null].filter(Boolean).join(", ");
   const paid = paymentLine(booking);
+  const isPresent = useIsPresent();
 
   return (
-    <li className="flex flex-col gap-4 rounded-3xl bg-white p-5 sm:p-6">
+    <motion.li {...rowMotion} inert={!isPresent} className="flex flex-col gap-4 rounded-3xl bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-xl font-semibold">
@@ -57,6 +62,6 @@ export function TurfBookingCard({ booking, children }: { booking: OwnerBooking; 
 
       {booking.note && <p className="text-ink-soft [overflow-wrap:anywhere]">Note: {booking.note}</p>}
       {children}
-    </li>
+    </motion.li>
   );
 }

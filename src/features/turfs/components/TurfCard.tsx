@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Chip } from "@/components/ui/Chip";
+import { RatingSummary } from "@/features/reviews/components/Stars";
 import { formatTaka } from "@/lib/format";
 import { sportLabel } from "../turf.options";
 import type { TurfCardData } from "../turf.types";
@@ -45,6 +46,11 @@ export function TurfCard({
         <p className="text-ink-soft">
           {turf.sports.map((sport) => sportLabel[sport]).join(", ")} · {turf.area}, {turf.address}
         </p>
+        {turf.reviewCount > 0 && (
+          <p className="text-sm">
+            <RatingSummary ratingAvg={turf.ratingAvg} reviewCount={turf.reviewCount} />
+          </p>
+        )}
         {details.length > 0 && (
           <ul className="mt-1 flex flex-wrap gap-2" aria-label="Details">
             {details.map((detail) => (

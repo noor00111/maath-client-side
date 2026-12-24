@@ -18,6 +18,7 @@ const sections: Record<Role, { href: string; label: string }[]> = {
   PLAYER: [
     { href: "/dashboard/player", label: "Overview" },
     { href: "/dashboard/player/bookings", label: "My bookings" },
+    { href: "/dashboard/player/reviews", label: "My reviews" },
   ],
   OWNER: [
     { href: "/dashboard/owner", label: "Overview" },

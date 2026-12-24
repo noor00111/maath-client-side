@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence } from "motion/react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -154,11 +155,13 @@ export function OwnerBookings() {
             {data.meta.total} {data.meta.total === 1 ? "booking" : "bookings"}
           </p>
           <ul className={cn("flex flex-col gap-4 transition-opacity", isPlaceholderData && "opacity-60")}>
-            {data.bookings.map((booking) => (
-              <TurfBookingCard key={booking.id} booking={booking}>
-                <Actions booking={booking} />
-              </TurfBookingCard>
-            ))}
+            <AnimatePresence initial={false}>
+              {data.bookings.map((booking) => (
+                <TurfBookingCard key={booking.id} booking={booking}>
+                  <Actions booking={booking} />
+                </TurfBookingCard>
+              ))}
+            </AnimatePresence>
           </ul>
           <Pagination page={page} totalPages={data.meta.totalPages} hrefFor={(next) => hrefFor({ status, page: next })} />
         </>
