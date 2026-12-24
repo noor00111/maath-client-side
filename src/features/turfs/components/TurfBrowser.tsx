@@ -1,17 +1,19 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { errorMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { formatTaka } from "@/lib/format";
+import { formatDay, isDateText } from "@/lib/dates";
+import { formatHour, formatTaka } from "@/lib/format";
 import { PAGE_SIZE, SORTS, sportLabel } from "../turf.options";
 import type { TurfFilters as Filters } from "../turf.types";
 import { countActive, useTurfFilters } from "../useTurfFilters";
 import { useTurfs } from "../useTurfs";
-import { Pagination } from "./Pagination";
+import { Pagination } from "@/components/ui/Pagination";
 import { SearchField } from "./SearchField";
 import { TurfCard, TurfCardSkeleton } from "./TurfCard";
 import { TurfFilters } from "./TurfFilters";
@@ -39,13 +41,33 @@ function countLabel(total: number, page: number) {
   return total <= PAGE_SIZE ? `${total} ${noun}` : `${first}–${last} of ${total} ${noun}`;
 }
 
+function readWanted(params: URLSearchParams) {
+  const date = params.get("date");
+  const hour = params.get("hour");
+  const wanted = new URLSearchParams();
+  if (isDateText(date)) wanted.set("date", date);
+  if (hour && /^\d{1,2}$/.test(hour) && Number(hour) <= 23) wanted.set("hour", hour);
+  return wanted;
+}
+
+function wantedLabel(wanted: URLSearchParams) {
+  const hour = wanted.get("hour");
+  const date = wanted.get("date");
+  if (!hour) return null;
+  return `Open a turf to check ${formatHour(Number(hour))}${date ? ` on ${formatDay(date)}` : ""}.`;
+}
+
 export function TurfBrowser() {
+  const searchParams = useSearchParams();
   const { filters, setFilters, clearFilters, pageHref } = useTurfFilters();
   const { data, isPending, isError, error, isPlaceholderData, isFetching, refetch } = useTurfs(filters);
   const [showFilters, setShowFilters] = useState(false);
 
   const commitSearch = useCallback((search: string) => setFilters({ search }, { replace: true }), [setFilters]);
 
+  const wanted = readWanted(new URLSearchParams(searchParams.toString()));
+  const wantedQuery = wanted.toString();
+  const wantedHint = wantedLabel(wanted);
   const chips = activeChips(filters);
   const active = countActive(filters);
   const updating = isFetching && isPlaceholderData;
@@ -114,6 +136,7 @@ export function TurfBrowser() {
             <p id="results-count" aria-live="polite" className="font-semibold">
               {data ? countLabel(data.meta.total, filters.page) : "Loading turfs…"}
             </p>
+            {wantedHint && <p className="text-ink-soft">{wantedHint}</p>}
             {chips.length > 0 && (
               <ul className="flex flex-wrap gap-2" aria-label="Active filters">
                 {chips.map((chip) => (
@@ -191,6 +214,7 @@ export function TurfBrowser() {
                       <TurfCard
                         turf={turf}
                         priority={index < 3}
+                        query={wantedQuery}
                         sizes="(min-width: 1280px) 25vw, (min-width: 640px) 40vw, 100vw"
                       />
                     </li>

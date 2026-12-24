@@ -23,8 +23,10 @@ The API (`maath-server`) needs to be running as well. Requests to `/api/*` are p
 ## Pages
 
 - `/turfs` - search and filter turfs. The filters live in the URL, so the back button and shared links keep them
-- `/turfs/[slug]` - one turf
+- `/turfs/[slug]` - one turf. Pick a day and a free hour, then hold it. The picked day and hour live in the URL, so they survive logging in
+- `/dashboard/player/bookings` - a player's bookings with their status. Unpaid ones can be edited or cancelled
 - `/dashboard/owner/turfs` - an owner adds, edits, hides and deletes their turfs
+- `/dashboard/owner/bookings` - bookings on the owner's turfs. Approve or decline paid ones, mark played ones completed
 
 ## Structure
 

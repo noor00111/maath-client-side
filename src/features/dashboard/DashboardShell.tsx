@@ -15,10 +15,14 @@ import { cn } from "@/lib/cn";
 export const roleLabel = { PLAYER: "Player", OWNER: "Turf owner", ADMIN: "Admin" } as const;
 
 const sections: Record<Role, { href: string; label: string }[]> = {
-  PLAYER: [{ href: "/dashboard/player", label: "Overview" }],
+  PLAYER: [
+    { href: "/dashboard/player", label: "Overview" },
+    { href: "/dashboard/player/bookings", label: "My bookings" },
+  ],
   OWNER: [
     { href: "/dashboard/owner", label: "Overview" },
     { href: "/dashboard/owner/turfs", label: "My turfs" },
+    { href: "/dashboard/owner/bookings", label: "Booking requests" },
   ],
   ADMIN: [{ href: "/dashboard/admin", label: "Overview" }],
 };
@@ -76,6 +80,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
   const home = user ? dashboardHome[user.role] : null;
   const wrongPlace = Boolean(home && !pathname.startsWith(home));
+  const leaving = (!isLoading && !user) || wrongPlace;
 
   useEffect(() => {
     if (isLoading || isError || logout.isPending || logout.isSuccess) return;
@@ -105,7 +110,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <main className="shell flex-1 py-10">
         {isError ? (
           <ErrorState message="We couldn't load your account." onRetry={() => refetch()} />
-        ) : !user || wrongPlace ? (
+        ) : leaving ? (
           <div aria-busy="true" aria-label="Loading your dashboard" className="flex flex-col gap-4">
             <Skeleton className="h-12 w-72 max-w-full" />
             <Skeleton className="h-40" />

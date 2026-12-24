@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import { formatHour } from "@/lib/format";
 import { photos } from "@/lib/photos";
 import { areas, sports } from "./home.data";
-import { useToday } from "./useToday";
+import { useToday } from "@/lib/useToday";
 
 type Option = { value: string; label: string };
 

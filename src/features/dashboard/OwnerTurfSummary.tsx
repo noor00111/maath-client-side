@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -48,7 +49,13 @@ export function OwnerTurfSummary() {
           </div>
         ))}
       </dl>
-      <p className="text-ink-soft">Booking requests and revenue appear here once players can book.</p>
+      <p className="text-ink-soft">
+        Players&apos; bookings wait for you in{" "}
+        <Link href="/dashboard/owner/bookings" className="font-semibold text-ink underline underline-offset-4">
+          Booking requests
+        </Link>
+        .
+      </p>
     </section>
   );
 }

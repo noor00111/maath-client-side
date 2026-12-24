@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
+import { BookingPanel } from "@/features/bookings/components/BookingPanel";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -89,7 +90,7 @@ export function TurfDetailsView({ slug }: { slug: string }) {
             />
           </div>
 
-          <div className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
+          <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2">
             <div className="flex flex-col gap-2">
               <h1 className="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] leading-[1.02] font-bold tracking-[-0.025em] [overflow-wrap:anywhere]">
                 {turf.name}
@@ -106,18 +107,15 @@ export function TurfDetailsView({ slug }: { slug: string }) {
               </p>
               <Facts turf={turf} />
             </div>
+          </div>
 
-            <div className="flex flex-col gap-2 rounded-3xl border-2 border-dashed border-line p-6">
-              <h2 className="text-lg font-semibold">Picking an hour</h2>
-              <p className="text-ink-soft">
-                Online booking for this turf is being added next. You&apos;ll pick a free hour here and pay to hold it.
-              </p>
-            </div>
+          <div className="min-w-0 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-start">
+            <BookingPanel turf={turf} />
           </div>
 
           <section
             aria-labelledby="about-title"
-            className="flex min-w-0 flex-col gap-3 lg:col-start-1 lg:row-start-2"
+            className="flex min-w-0 flex-col gap-3 lg:col-start-1 lg:row-start-3"
           >
             <h2 id="about-title" className="text-2xl font-semibold">
               About this turf

@@ -9,9 +9,15 @@ type TurfCardProps = {
   turf: TurfCardData;
   sizes?: string;
   priority?: boolean;
+  query?: string;
 };
 
-export function TurfCard({ turf, sizes = "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw", priority }: TurfCardProps) {
+export function TurfCard({
+  turf,
+  sizes = "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw",
+  priority,
+  query,
+}: TurfCardProps) {
   const details = [turf.surface, turf.size, turf.hasLights ? "Night lights" : null].filter(Boolean);
 
   return (
@@ -32,7 +38,7 @@ export function TurfCard({ turf, sizes = "(min-width: 1024px) 25vw, (min-width: 
       </div>
       <div className="flex flex-1 flex-col gap-2 px-1 pt-4">
         <h3 className="text-xl font-semibold [overflow-wrap:anywhere]">
-          <Link href={`/turfs/${turf.slug}`} className="after:absolute after:inset-0">
+          <Link href={`/turfs/${turf.slug}${query ? `?${query}` : ""}`} className="after:absolute after:inset-0">
             {turf.name}
           </Link>
         </h3>
