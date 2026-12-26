@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { useI18n } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/cn";
 import { SectionHeading } from "./SectionHeading";
 
@@ -20,7 +21,8 @@ function Pill({ children, className }: { children: ReactNode; className?: string
 }
 
 function LookAroundExample() {
-  const free = ["Search turfs", "See free hours", "Open any turf"];
+  const { t } = useI18n();
+  const free = t.home.faq.look;
 
   return (
     <ul className="flex flex-col gap-3">
@@ -31,41 +33,38 @@ function LookAroundExample() {
         </li>
       ))}
       <li className="flex items-center justify-between gap-4 rounded-2xl border-2 border-dashed border-line px-4 py-3">
-        <span className="font-medium">Book an hour</span>
-        <Pill className="bg-ink text-white">Log in</Pill>
+        <span className="font-medium">{t.home.faq.bookHour}</span>
+        <Pill className="bg-pitch text-white">{t.nav.logIn}</Pill>
       </li>
     </ul>
   );
 }
 
 function SameHourExample() {
+  const { t } = useI18n();
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-4 rounded-2xl bg-white px-4 py-3">
         <div className="min-w-0">
-          <p className="font-semibold">Team Kolabagan</p>
-          <p className="text-sm text-ink-soft">Banyan Arena · Fri 26 Dec · 8 PM</p>
+          <p className="font-semibold">{t.home.faq.sameHour.first}</p>
+          <p className="text-sm text-ink-soft">{t.home.faq.sameHour.slot}</p>
         </div>
-        <Pill className="bg-lime text-ink">Got the hour</Pill>
+        <Pill className="bg-lime text-ink">{t.home.faq.sameHour.got}</Pill>
       </div>
       <div className="flex items-center justify-between gap-4 rounded-2xl bg-white/60 px-4 py-3">
         <div className="min-w-0">
-          <p className="font-semibold text-ink-soft line-through">Dhanmondi Strikers</p>
-          <p className="text-sm text-ink-soft">Banyan Arena · Fri 26 Dec · 8 PM</p>
+          <p className="font-semibold text-ink-soft line-through">{t.home.faq.sameHour.second}</p>
+          <p className="text-sm text-ink-soft">{t.home.faq.sameHour.slot}</p>
         </div>
-        <Pill className="bg-white text-ink">Just taken</Pill>
+        <Pill className="bg-white text-ink">{t.home.faq.sameHour.taken}</Pill>
       </div>
-      <p className="px-1 text-sm text-ink-soft">Both pressed book in the same second. Only one active booking fits.</p>
+      <p className="px-1 text-sm text-ink-soft">{t.home.faq.sameHour.text}</p>
     </div>
   );
 }
 
-function formatClock(seconds: number) {
-  const minutes = Math.floor(seconds / 60);
-  return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
-}
-
 function HoldExample() {
+  const { t, f } = useI18n();
   const [left, setLeft] = useState(HOLD_SECONDS);
 
   useEffect(() => {
@@ -77,31 +76,28 @@ function HoldExample() {
     <div className="rounded-2xl bg-white p-5">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="font-semibold">Banyan Arena · 8 PM</p>
-          <p className="text-sm text-ink-soft">Held for you</p>
+          <p className="font-semibold">{t.home.faq.hold.slot}</p>
+          <p className="text-sm text-ink-soft">{t.home.faq.hold.held}</p>
         </div>
-        <p className="text-3xl font-bold tracking-[-0.02em] tabular-nums">{formatClock(left)}</p>
+        <p className="text-3xl font-bold tabular-nums">{f.timer(left)}</p>
       </div>
       <div className="mt-4 h-2 overflow-hidden rounded-full bg-surface">
         <div
-          className="h-full origin-left rounded-full bg-sage transition-transform duration-1000 ease-linear"
+          className="h-full origin-left rounded-full bg-pitch transition-transform duration-1000 ease-linear"
           style={{ transform: `scaleX(${left / HOLD_SECONDS})` }}
         />
       </div>
       <div className="mt-3 flex justify-between gap-4 text-sm text-ink-soft">
-        <span>Pay now</span>
-        <span>Then it opens again</span>
+        <span>{t.home.faq.hold.pay}</span>
+        <span>{t.home.faq.hold.after}</span>
       </div>
     </div>
   );
 }
 
 function PayExample() {
-  const steps = [
-    { title: "You pay on SSLCommerz", text: "Card, bKash or Nagad" },
-    { title: "Our server checks it", text: "Amount and transaction id" },
-    { title: "Booking marked paid", text: "Only after the check passes" },
-  ];
+  const { t } = useI18n();
+  const steps = t.home.faq.pay;
 
   return (
     <ol className="flex flex-col rounded-2xl bg-white p-5">
@@ -114,7 +110,7 @@ function PayExample() {
             aria-hidden="true"
             className={cn(
               "relative mt-0.5 grid size-6 shrink-0 place-items-center rounded-full",
-              index === steps.length - 1 ? "bg-lime" : "bg-surface",
+              index === steps.length - 1 ? "bg-lime" : "bg-mint",
             )}
           >
             <span className="size-2 rounded-full bg-ink" />
@@ -130,10 +126,8 @@ function PayExample() {
 }
 
 function CancelExample() {
-  const cases = [
-    { when: "Before you pay", from: "Held", to: "Cancelled", text: "Cancel any time. The hour opens again." },
-    { when: "After you pay", from: "Paid", to: "Approved or declined", text: "The owner decides. You see it in your history." },
-  ];
+  const { t } = useI18n();
+  const cases = t.home.faq.cancel;
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
@@ -143,9 +137,9 @@ function CancelExample() {
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <Pill className="bg-surface text-ink">{item.from}</Pill>
             <span aria-hidden="true" className="text-ink-soft">
-              then
+              {t.home.faq.then}
             </span>
-            <Pill className="bg-ink text-white">{item.to}</Pill>
+            <Pill className="bg-pitch text-white">{item.to}</Pill>
           </div>
           <p className="text-sm text-ink-soft">{item.text}</p>
         </div>
@@ -154,46 +148,19 @@ function CancelExample() {
   );
 }
 
-const questions = [
-  {
-    question: "Do I need an account to look around?",
-    answer: "No. You can search and open any turf. You log in when you book an hour.",
-    example: <LookAroundExample />,
-  },
-  {
-    question: "What stops two teams booking the same hour?",
-    answer:
-      "The database allows only one active booking per turf, date and hour. If two people press book at the same moment, one gets the hour and the other is told it was just taken.",
-    example: <SameHourExample />,
-  },
-  {
-    question: "How long is an hour held while I pay?",
-    answer: "30 minutes. If the payment isn't finished by then, the hour opens again for everyone.",
-    example: <HoldExample />,
-  },
-  {
-    question: "How do I pay?",
-    answer:
-      "Through SSLCommerz, with a card, bKash or Nagad. Your booking is marked paid only after our server checks the payment with SSLCommerz.",
-    example: <PayExample />,
-  },
-  {
-    question: "Can I cancel?",
-    answer:
-      "Yes, before you pay. After payment, the owner approves or declines the booking. If they decline, you'll see it in your booking history.",
-    example: <CancelExample />,
-  },
-];
+const examples = [LookAroundExample, SameHourExample, HoldExample, PayExample, CancelExample];
 
 function Answer({ index }: { index: number }) {
-  const item = questions[index];
+  const { t } = useI18n();
+  const item = t.home.faq.items[index];
+  const Example = examples[index];
 
   return (
     <>
       <p className="text-lg leading-relaxed text-ink md:text-xl">{item.answer}</p>
-      <div className="mt-6 rounded-3xl bg-surface p-4 sm:p-5">
-        <p className="mb-3 px-1 text-sm text-ink-soft">Example</p>
-        {item.example}
+      <div className="mt-6 rounded-2xl bg-surface p-4 sm:p-5">
+        <p className="mb-3 px-1 text-sm text-ink-soft">{t.common.example}</p>
+        <Example />
       </div>
     </>
   );
@@ -202,6 +169,7 @@ function Answer({ index }: { index: number }) {
 const ease = [0.22, 1, 0.36, 1] as const;
 
 export function Faq() {
+  const { t } = useI18n();
   const [active, setActive] = useState<number | null>(0);
   const shown = active ?? 0;
 
@@ -214,12 +182,12 @@ export function Faq() {
     <section id="faq" aria-labelledby="faq-title" className="scroll-mt-24 bg-surface">
       <div className="shell grid grid-cols-[minmax(0,1fr)] gap-10 py-16 md:py-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
         <div className="min-w-0">
-          <SectionHeading id="faq-title" title="Questions before you book">
-            Straight answers about holds, payment and cancelling.
+          <SectionHeading id="faq-title" title={t.home.faq.title}>
+            {t.home.faq.text}
           </SectionHeading>
 
           <ul className="mt-10 flex flex-col gap-2">
-            {questions.map((item, index) => {
+            {t.home.faq.items.map((item, index) => {
               const open = active === index;
               return (
                 <li key={item.question} className="relative min-w-0">
@@ -227,7 +195,7 @@ export function Faq() {
                     <motion.span
                       layoutId="faq-active"
                       transition={{ type: "spring", stiffness: 380, damping: 36 }}
-                      className="absolute inset-0 rounded-3xl bg-white"
+                      className="absolute inset-0 card"
                     />
                   )}
                   <button
@@ -237,7 +205,7 @@ export function Faq() {
                     aria-controls={`faq-a-${index}`}
                     onClick={() => toggle(index)}
                     className={cn(
-                      "relative flex w-full items-center justify-between gap-4 rounded-3xl px-5 py-5 text-left text-lg font-semibold transition-colors sm:px-6 md:text-xl",
+                      "relative flex w-full items-center justify-between gap-4 rounded-2xl px-5 py-5 text-left text-lg font-semibold transition-colors sm:px-6 md:text-xl",
                       open ? "text-ink" : "text-ink-soft hover:text-ink",
                     )}
                   >
@@ -276,7 +244,7 @@ export function Faq() {
         </div>
 
         <div className="hidden lg:block">
-          <div aria-live="polite" className="sticky top-28 rounded-[2rem] bg-white p-10 shadow-[0_24px_60px_-28px_rgb(20_26_17/0.25)]">
+          <div aria-live="polite" className="sticky top-28 card p-8">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={shown}
@@ -285,9 +253,7 @@ export function Faq() {
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.3, ease }}
               >
-                <h3 className="mb-5 font-display text-[clamp(1.5rem,2.2vw,2rem)] leading-[1.1] font-bold tracking-[-0.02em]">
-                  {questions[shown].question}
-                </h3>
+                <h3 className="title-md mb-5">{t.home.faq.items[shown].question}</h3>
                 <Answer index={shown} />
               </motion.div>
             </AnimatePresence>

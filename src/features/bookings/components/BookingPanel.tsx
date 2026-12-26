@@ -2,9 +2,11 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { useI18n } from "@/i18n/LanguageProvider";
+import { useAppPath } from "@/i18n/useAppPath";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -12,10 +14,9 @@ import { useAuth } from "@/features/auth/useAuth";
 import { PayButton } from "@/features/payments/components/PayButton";
 import type { TurfDetails } from "@/features/turfs/turf.types";
 import { errorMessage, errorStatus } from "@/lib/api";
-import { formatDay, formatTime, nextDays } from "@/lib/dates";
-import { formatHour, formatTaka } from "@/lib/format";
+import { nextDays } from "@/lib/dates";
 import { useToday } from "@/lib/useToday";
-import { DAYS_AHEAD, HOLD_MINUTES, hourRange } from "../booking.options";
+import { DAYS_AHEAD, HOLD_MINUTES } from "../booking.options";
 import type { PlayerBooking } from "../booking.types";
 import { toDetails, type BookingDetailsValues } from "../booking.validation";
 import { useCreateBooking, useSlots } from "../useBookings";
@@ -28,17 +29,24 @@ function readHour(value: string | null) {
   return value && /^\d{1,2}$/.test(value) && Number(value) <= 23 ? Number(value) : null;
 }
 
-function StepHeading({ children, headingRef }: { children: ReactNode; headingRef: (node: HTMLHeadingElement | null) => void }) {
+function StepHeading({
+  children,
+  headingRef,
+}: {
+  children: ReactNode;
+  headingRef: (node: HTMLHeadingElement | null) => void;
+}) {
   return (
-    <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold tracking-[-0.01em] outline-none">
+    <h2 ref={headingRef} tabIndex={-1} className="title-sm outline-none">
       {children}
     </h2>
   );
 }
 
 export function BookingPanel({ turf }: { turf: TurfDetails }) {
+  const { t, f } = useI18n();
   const today = useToday();
-  const pathname = usePathname();
+  const pathname = useAppPath();
   const searchParams = useSearchParams();
   const { user, isLoading } = useAuth();
   const create = useCreateBooking();
@@ -82,7 +90,7 @@ export function BookingPanel({ turf }: { turf: TurfDetails }) {
       goTo("held");
     } catch (error) {
       if (errorStatus(error) !== 409) throw error;
-      toast.error(`Someone just took ${formatHour(hour)}. Pick another hour.`);
+      toast.error(t.booking.justTaken(f.hour(hour)));
       setPick({ hour: null });
       goTo("pick");
     }
@@ -97,12 +105,12 @@ export function BookingPanel({ turf }: { turf: TurfDetails }) {
   const loginHref = `/login?redirect=${encodeURIComponent(`${pathname}?${searchParams}`)}`;
   const canBook = user?.role === "PLAYER";
 
-  let summary = "Pick a free hour.";
-  if (ready && date && hour !== null) summary = `${formatDay(date)}, ${hourRange(hour)}`;
-  else if (chosen?.status === "taken") summary = `${formatHour(chosen.hour)} is taken that day. Pick another hour.`;
+  let summary = t.booking.pickFree;
+  if (ready && date && hour !== null) summary = `${f.day(date)}, ${f.hourRange(hour)}`;
+  else if (chosen?.status === "taken") summary = t.booking.hourTaken(f.hour(chosen.hour));
 
   return (
-    <section aria-label="Book this turf" className="overflow-hidden rounded-3xl border-2 border-ink bg-white">
+    <section aria-label={t.booking.panel} className="card overflow-hidden border-t-4 border-t-pitch">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={step}
@@ -115,9 +123,9 @@ export function BookingPanel({ turf }: { turf: TurfDetails }) {
           {step === "pick" && (
             <>
               <div className="flex items-baseline justify-between gap-3">
-                <StepHeading headingRef={headingRef}>Pick an hour</StepHeading>
+                <StepHeading headingRef={headingRef}>{t.booking.pickHour}</StepHeading>
                 <p className="shrink-0 text-ink-soft">
-                  <span className="font-semibold text-ink">{formatTaka(turf.pricePerHour)}</span> per hour
+                  <span className="font-semibold text-ink">{f.taka(turf.pricePerHour)}</span> {t.booking.perHour}
                 </p>
               </div>
 
@@ -133,8 +141,8 @@ export function BookingPanel({ turf }: { turf: TurfDetails }) {
                     <HourGridSkeleton />
                   ) : slots.isError ? (
                     <ErrorState
-                      title="Hours didn't load"
-                      message={errorMessage(slots.error, "We couldn't load the free hours.")}
+                      title={t.booking.hoursFailed}
+                      message={errorMessage(slots.error, t.booking.hoursFailedText)}
                       onRetry={() => slots.refetch()}
                       className="p-5 sm:p-5"
                     />
@@ -143,7 +151,7 @@ export function BookingPanel({ turf }: { turf: TurfDetails }) {
                       slots={slots.data}
                       value={hour}
                       onChange={(next) => setPick({ hour: next })}
-                      label={`Hours on ${formatDay(date)}`}
+                      label={t.booking.hoursOn(f.day(date))}
                       pillId={`slot-${turf.id}`}
                     />
                   )}
@@ -153,23 +161,23 @@ export function BookingPanel({ turf }: { turf: TurfDetails }) {
               <div className="flex flex-col gap-3 border-t border-line pt-5">
                 <p aria-live="polite" className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <span className={ready ? "font-semibold" : "text-ink-soft"}>{summary}</span>
-                  {ready && <span className="font-semibold">{formatTaka(turf.pricePerHour)}</span>}
+                  {ready && <span className="font-semibold">{f.taka(turf.pricePerHour)}</span>}
                 </p>
                 {isLoading ? (
                   <Button size="lg" disabled>
-                    Continue
+                    {t.booking.continue}
                   </Button>
                 ) : !user ? (
                   <ButtonLink href={loginHref} size="lg">
-                    Log in to book
+                    {t.booking.logInToBook}
                   </ButtonLink>
                 ) : canBook ? (
                   <Button size="lg" disabled={!ready} onClick={() => goTo("details")}>
-                    Continue
+                    {t.booking.continue}
                   </Button>
                 ) : (
                   <p className="rounded-2xl bg-surface px-4 py-3 text-sm text-ink-soft">
-                    Only player accounts can book. You&apos;re signed in as {user.role === "ADMIN" ? "an admin" : "a turf owner"}.
+                    {t.booking.playersOnly(user.role)}
                   </p>
                 )}
               </div>
@@ -186,19 +194,17 @@ export function BookingPanel({ turf }: { turf: TurfDetails }) {
                 <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4">
                   <path d="M12.5 5 7.5 10l5 5" fill="none" stroke="currentColor" strokeWidth="2" />
                 </svg>
-                Change hour
+                {t.booking.changeHour}
               </button>
               <div className="flex flex-col gap-1">
-                <StepHeading headingRef={headingRef}>Your game</StepHeading>
+                <StepHeading headingRef={headingRef}>{t.booking.yourGame}</StepHeading>
                 <p className="text-ink-soft">
-                  {formatDay(date)}, {hourRange(hour)} at {turf.name}.{" "}
-                  <span className="font-semibold text-ink">{formatTaka(turf.pricePerHour)}</span>
+                  {t.booking.gameAt(`${f.day(date)}, ${f.hourRange(hour)}`, turf.name)}{" "}
+                  <span className="font-semibold text-ink">{f.taka(turf.pricePerHour)}</span>
                 </p>
               </div>
-              <BookingDetailsForm submitLabel="Hold this hour" pendingLabel="Holding..." onSubmit={hold} />
-              <p className="text-sm text-ink-soft">
-                We keep the hour for you for {HOLD_MINUTES} minutes while you pay. Nobody else can book it in that time.
-              </p>
+              <BookingDetailsForm submitLabel={t.booking.hold} pendingLabel={t.booking.holding} onSubmit={hold} />
+              <p className="text-sm text-ink-soft">{t.booking.holdText(f.num(HOLD_MINUTES))}</p>
             </>
           )}
 
@@ -211,14 +217,12 @@ export function BookingPanel({ turf }: { turf: TurfDetails }) {
               </span>
               <div className="flex flex-col gap-2">
                 <StepHeading headingRef={headingRef}>
-                  Held until {held.holdExpiresAt ? formatTime(held.holdExpiresAt) : "soon"}
+                  {t.booking.heldUntil(held.holdExpiresAt ? f.time(held.holdExpiresAt) : t.booking.soon)}
                 </StepHeading>
                 <p className="text-ink-soft">
-                  {turf.name}, {formatDay(held.bookingDate)}, {hourRange(held.startHour)}.
+                  {turf.name}, {f.day(held.bookingDate)}, {f.hourRange(held.startHour)}
                 </p>
-                <p className="text-ink-soft">
-                  Pay before then to keep it. You&apos;ll pay on SSLCommerz with a card, bKash or Nagad, then come back here.
-                </p>
+                <p className="text-ink-soft">{t.booking.payBefore}</p>
               </div>
               <PayButton bookingId={held.id} amount={held.amount} size="lg" />
               <div className="flex flex-wrap gap-x-5 gap-y-2">
@@ -226,14 +230,14 @@ export function BookingPanel({ turf }: { turf: TurfDetails }) {
                   href="/dashboard/player/bookings"
                   className="font-semibold text-ink-soft underline-offset-4 hover:text-ink hover:underline"
                 >
-                  Pay later from My bookings
+                  {t.booking.payLater}
                 </Link>
                 <button
                   type="button"
                   onClick={bookAnother}
                   className="font-semibold text-ink-soft underline-offset-4 hover:text-ink hover:underline"
                 >
-                  Book another hour
+                  {t.booking.another}
                 </button>
               </div>
             </>

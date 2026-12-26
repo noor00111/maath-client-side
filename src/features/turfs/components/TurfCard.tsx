@@ -1,8 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { Chip } from "@/components/ui/Chip";
 import { RatingSummary } from "@/features/reviews/components/Stars";
-import { formatTaka } from "@/lib/format";
-import { sportLabel } from "../turf.options";
+import { useI18n } from "@/i18n/LanguageProvider";
 import type { TurfCardData } from "../turf.types";
 import { TurfImage } from "./TurfImage";
 
@@ -19,40 +20,38 @@ export function TurfCard({
   priority,
   query,
 }: TurfCardProps) {
-  const details = [turf.surface, turf.size, turf.hasLights ? "Night lights" : null].filter(Boolean);
+  const { t, f, known } = useI18n();
+  const area = t.areas[turf.area] ?? turf.area;
+  const details = [
+    turf.surface && known(turf.surface),
+    turf.size && known(turf.size),
+    turf.hasLights ? t.turfs.nightLights : null,
+  ].filter(Boolean);
 
   return (
-    <article className="group relative flex w-full min-w-0 flex-col">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface">
+    <article className="card group relative flex w-full min-w-0 flex-col overflow-hidden transition-[border-color,box-shadow] hover:border-pitch hover:shadow-float has-focus-visible:border-pitch">
+      <div className="relative aspect-[4/3] overflow-hidden bg-surface">
         <TurfImage
           src={turf.images[0]}
-          alt={`${turf.name} in ${turf.area}`}
+          alt={t.turfs.inArea(turf.name, area)}
           sport={turf.sports[0] ?? "football"}
           sizes={sizes}
           priority={priority}
           className="transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
         />
-        <p className="absolute top-3 right-3 rounded-full bg-white px-3 py-1 text-sm font-semibold shadow-sm">
-          {formatTaka(turf.pricePerHour)}
-          <span className="font-normal text-ink-soft">/hr</span>
-        </p>
       </div>
-      <div className="flex flex-1 flex-col gap-2 px-1 pt-4">
-        <h3 className="text-xl font-semibold [overflow-wrap:anywhere]">
+      <div className="flex flex-1 flex-col gap-2 p-5">
+        <p className="text-sm font-medium text-pitch">{turf.sports.map((sport) => t.sports[sport]).join(", ")}</p>
+        <h3 className="title-sm">
           <Link href={`/turfs/${turf.slug}${query ? `?${query}` : ""}`} className="after:absolute after:inset-0">
             {turf.name}
           </Link>
         </h3>
         <p className="text-ink-soft">
-          {turf.sports.map((sport) => sportLabel[sport]).join(", ")} · {turf.area}, {turf.address}
+          {area}, {turf.address}
         </p>
-        {turf.reviewCount > 0 && (
-          <p className="text-sm">
-            <RatingSummary ratingAvg={turf.ratingAvg} reviewCount={turf.reviewCount} />
-          </p>
-        )}
         {details.length > 0 && (
-          <ul className="mt-1 flex flex-wrap gap-2" aria-label="Details">
+          <ul className="mt-1 flex flex-wrap gap-1.5" aria-label={t.turfs.details}>
             {details.map((detail) => (
               <li key={detail}>
                 <Chip>{detail}</Chip>
@@ -60,6 +59,15 @@ export function TurfCard({
             ))}
           </ul>
         )}
+        <div className="mt-auto flex flex-wrap items-baseline justify-between gap-2 pt-3">
+          <p>
+            <span className="font-display text-2xl font-semibold">{f.taka(turf.pricePerHour)}</span>
+            <span className="text-ink-soft">{t.common.perHour}</span>
+          </p>
+          <p className="text-sm">
+            <RatingSummary ratingAvg={turf.ratingAvg} reviewCount={turf.reviewCount} />
+          </p>
+        </div>
       </div>
     </article>
   );
@@ -67,13 +75,12 @@ export function TurfCard({
 
 export function TurfCardSkeleton() {
   return (
-    <div aria-hidden="true" className="flex flex-col">
-      <div className="aspect-[4/3] animate-pulse rounded-3xl bg-line" />
-      <div className="mt-4 h-6 w-2/3 animate-pulse rounded-full bg-line" />
-      <div className="mt-3 h-4 w-1/2 animate-pulse rounded-full bg-line" />
-      <div className="mt-3 flex gap-2">
-        <div className="h-7 w-24 animate-pulse rounded-full bg-line" />
-        <div className="h-7 w-16 animate-pulse rounded-full bg-line" />
+    <div aria-hidden="true" className="card flex flex-col overflow-hidden">
+      <div className="aspect-[4/3] animate-pulse bg-line" />
+      <div className="flex flex-col gap-3 p-5">
+        <div className="h-6 w-2/3 animate-pulse rounded-lg bg-line" />
+        <div className="h-4 w-1/2 animate-pulse rounded-lg bg-line" />
+        <div className="h-7 w-24 animate-pulse rounded-lg bg-line" />
       </div>
     </div>
   );

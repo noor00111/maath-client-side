@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { useI18n } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/cn";
 import { dashboardHome } from "@/features/auth/redirects";
 import { useAuth, useLogout } from "@/features/auth/useAuth";
@@ -11,6 +12,7 @@ type NavAuthProps = {
 };
 
 export function NavAuth({ mobile = false, onNavigate }: NavAuthProps) {
+  const { t } = useI18n();
   const { user, isLoading } = useAuth();
   const logout = useLogout();
   const layout = mobile ? "mt-3 grid grid-cols-2 gap-2" : "flex items-center gap-2";
@@ -20,8 +22,8 @@ export function NavAuth({ mobile = false, onNavigate }: NavAuthProps) {
   if (user) {
     return (
       <div className={layout}>
-        <ButtonLink href={dashboardHome[user.role]} variant="dark" onClick={onNavigate}>
-          Dashboard
+        <ButtonLink href={dashboardHome[user.role]} onClick={onNavigate}>
+          {t.nav.dashboard}
         </ButtonLink>
         <Button
           variant={mobile ? "outline" : "ghost"}
@@ -31,7 +33,7 @@ export function NavAuth({ mobile = false, onNavigate }: NavAuthProps) {
             logout.mutate();
           }}
         >
-          Log out
+          {t.nav.logOut}
         </Button>
       </div>
     );
@@ -40,10 +42,10 @@ export function NavAuth({ mobile = false, onNavigate }: NavAuthProps) {
   return (
     <div className={layout}>
       <ButtonLink href="/login" variant={mobile ? "outline" : "ghost"} onClick={onNavigate}>
-        Log in
+        {t.nav.logIn}
       </ButtonLink>
-      <ButtonLink href="/register" variant="dark" onClick={onNavigate}>
-        Sign up
+      <ButtonLink href="/register" onClick={onNavigate}>
+        {t.nav.signUp}
       </ButtonLink>
     </div>
   );

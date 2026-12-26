@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useForm } from "react-hook-form";
+import { useI18n } from "@/i18n/LanguageProvider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -15,6 +16,7 @@ import { PasswordInput } from "./PasswordInput";
 const fields = ["name", "email", "password"] as const;
 
 export function RegisterForm() {
+  const { t } = useI18n();
   const signUp = useRegister();
   const {
     register,
@@ -43,24 +45,31 @@ export function RegisterForm() {
     <div className="flex flex-col gap-6">
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
         <FormAlert message={signUp.isError && !hasFieldErrors ? errorMessage(signUp.error) : null} />
-        <Input label="Name" autoComplete="name" error={errors.name?.message} {...register("name")} />
-        <Input label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
+        <Input label={t.auth.name} autoComplete="name" error={errors.name?.message} {...register("name")} />
+        <Input
+          label={t.auth.email}
+          spellCheck={false}
+          type="email"
+          autoComplete="email"
+          error={errors.email?.message}
+          {...register("email")}
+        />
         <PasswordInput
-          label="Password"
+          label={t.auth.password}
           autoComplete="new-password"
-          hint="At least 8 characters, with a letter and a number."
+          hint={t.auth.passwordHint}
           error={errors.password?.message}
           {...register("password")}
         />
         <Button type="submit" size="lg" disabled={signUp.isPending || signUp.isSuccess}>
-          {signUp.isPending ? "Creating your account..." : "Create account"}
+          {signUp.isPending ? t.auth.creating : t.auth.create}
         </Button>
       </form>
       <GoogleButton />
       <p className="text-ink-soft">
-        Already have an account?{" "}
+        {t.auth.haveAccount}{" "}
         <Link href="/login" className="font-semibold text-ink underline underline-offset-4">
-          Log in
+          {t.nav.logIn}
         </Link>
       </p>
     </div>

@@ -21,6 +21,7 @@ export type TurfCardData = {
 export type Turf = TurfCardData & {
   ownerId: string;
   description: string | null;
+  descriptionBn: string | null;
   openHour: number;
   closeHour: number;
   isActive: boolean;

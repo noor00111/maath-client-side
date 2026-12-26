@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
+import { useI18n } from "@/i18n/LanguageProvider";
 import { Button } from "@/components/ui/Button";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { errorMessage, errorStatus } from "@/lib/api";
@@ -14,6 +15,7 @@ type DeleteTurfDialogProps = {
 };
 
 export function DeleteTurfDialog({ turf, onClose }: DeleteTurfDialogProps) {
+  const { t, known } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const remove = useDeleteTurf();
   const hide = useUpdateTurf();
@@ -35,7 +37,7 @@ export function DeleteTurfDialog({ turf, onClose }: DeleteTurfDialogProps) {
     if (!turf) return;
     remove.mutate(turf.id, {
       onSuccess: () => {
-        toast.success(`${turf.name} was deleted`);
+        toast.success(t.myTurfs.deleted(turf.name));
         onClose();
       },
     });
@@ -47,10 +49,10 @@ export function DeleteTurfDialog({ turf, onClose }: DeleteTurfDialogProps) {
       { id: turf.id, payload: { isActive: false } },
       {
         onSuccess: () => {
-          toast.success(`${turf.name} is hidden from players`);
+          toast.success(t.myTurfs.hiddenFromPlayers(turf.name));
           onClose();
         },
-        onError: (error) => toast.error(errorMessage(error)),
+        onError: (error) => toast.error(known(errorMessage(error))),
       },
     );
   };
@@ -60,29 +62,27 @@ export function DeleteTurfDialog({ turf, onClose }: DeleteTurfDialogProps) {
       ref={dialogRef}
       onClose={onClose}
       aria-labelledby="delete-title"
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-3xl bg-white p-0 text-ink backdrop:bg-night/60"
+      className="card m-auto w-[min(28rem,calc(100vw-2rem))] p-0 text-ink backdrop:bg-night/60"
     >
       {turf && (
         <div className="flex flex-col gap-5 p-6 sm:p-8">
-          <h2 id="delete-title" className="text-2xl font-semibold [overflow-wrap:anywhere]">
-            Delete {turf.name}?
+          <h2 id="delete-title" className="title-sm [overflow-wrap:anywhere]">
+            {t.myTurfs.deleteTitle(turf.name)}
           </h2>
-          <p className="text-ink-soft">
-            Players won&apos;t find it any more and this can&apos;t be undone. If you only want a break, hide it instead.
-          </p>
+          <p className="text-ink-soft">{t.myTurfs.deleteText}</p>
           <FormAlert message={remove.isError ? errorMessage(remove.error) : null} />
           <div className="flex flex-wrap justify-end gap-3">
             <Button variant="ghost" onClick={onClose}>
-              Keep it
+              {t.common.keepIt}
             </Button>
             {hasBookings || turf.isActive ? (
               <Button variant="outline" onClick={hideInstead} disabled={hide.isPending}>
-                {hide.isPending ? "Hiding..." : "Hide instead"}
+                {hide.isPending ? t.myTurfs.hiding : t.myTurfs.hideInstead}
               </Button>
             ) : null}
             {!hasBookings && (
               <Button variant="danger" onClick={confirmDelete} disabled={remove.isPending}>
-                {remove.isPending ? "Deleting..." : "Delete turf"}
+                {remove.isPending ? t.myTurfs.deleting : t.myTurfs.deleteTurf}
               </Button>
             )}
           </div>

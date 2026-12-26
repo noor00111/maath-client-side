@@ -3,29 +3,18 @@
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { useI18n } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/cn";
 import { photos } from "@/lib/photos";
 import { SectionHeading } from "./SectionHeading";
 
-const steps = [
-  { title: "Find", text: "Say what, where and when. Only turfs with that hour free show up." },
-  { title: "Pick an hour", text: "Choose a free hour on the turf's day view. It is held for you for 30 minutes." },
-  { title: "Pay", text: "Pay with card, bKash or Nagad through SSLCommerz. We check the payment before we confirm." },
-  { title: "Play", text: "The owner approves, and the booking stays in your history with its payment status." },
-];
-
-const statuses = [
-  { label: "Searching", className: "bg-surface text-ink" },
-  { label: "Held for 30 min", className: "bg-sage-soft text-ink" },
-  { label: "Paid", className: "bg-ink text-white" },
-  { label: "Approved", className: "bg-lime text-ink" },
-];
+const statusTones = ["bg-surface text-ink", "bg-sun/25 text-ink", "bg-lime text-ink", "bg-pitch text-white"];
 
 const slotHours = [
-  { label: "7 PM", state: "booked" },
-  { label: "8 PM", state: "chosen" },
-  { label: "9 PM", state: "free" },
-  { label: "10 PM", state: "free" },
+  { hour: 19, state: "booked" },
+  { hour: 20, state: "chosen" },
+  { hour: 21, state: "free" },
+  { hour: 22, state: "free" },
 ] as const;
 
 function Reveal({ show, children }: { show: boolean; children: ReactNode }) {
@@ -43,50 +32,47 @@ function Reveal({ show, children }: { show: boolean; children: ReactNode }) {
 }
 
 function BookingTicket({ step }: { step: number }) {
-  const status = statuses[step];
+  const { t, f } = useI18n();
+  const text = t.home.how;
+  const { steps } = text;
+  const status = text.statuses[step];
 
   return (
-    <div
-      className="min-w-0 overflow-hidden rounded-3xl border border-line bg-white p-5 shadow-[0_24px_60px_-20px_rgb(20_26_17/0.25)] sm:p-7"
-    >
+    <div className="min-w-0 overflow-hidden card p-5 sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-ink-soft">Example booking</p>
+        <p className="text-sm text-ink-soft">{text.example}</p>
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
-            key={status.label}
+            key={status}
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
             transition={{ duration: 0.25 }}
-            className={cn("rounded-full px-3 py-1 text-sm font-semibold", status.className)}
+            className={cn("rounded-full px-3 py-1 text-sm font-semibold", statusTones[step])}
           >
-            {status.label}
+            {status}
           </motion.span>
         </AnimatePresence>
       </div>
 
       <div className="mt-5">
-        <p className="font-display text-2xl font-bold tracking-[-0.02em]">
-          {step === 0 ? "3 turfs free at 8 PM" : "Banyan Arena"}
-        </p>
-        <p className="mt-1 text-ink-soft">
-          {step === 0 ? "Football · Dhanmondi · Fri 26 Dec" : "Dhanmondi · Fri 26 Dec · 8 PM"}
-        </p>
+        <p className="title-sm">{step === 0 ? text.searchTitle : "Banyan Arena"}</p>
+        <p className="mt-1 text-ink-soft">{step === 0 ? text.searchText : text.bookedText}</p>
       </div>
 
       <Reveal show={step >= 1}>
-        <ul className="flex gap-2" aria-label="Hours">
+        <ul className="flex gap-2" aria-label={text.hours}>
           {slotHours.map((slot) => (
             <li
-              key={slot.label}
+              key={slot.hour}
               className={cn(
-                "mt-5 flex-1 rounded-full py-2 text-center text-sm font-semibold",
+                "mt-5 flex-1 rounded-xl py-2.5 text-center text-sm font-semibold",
                 slot.state === "chosen" && "bg-lime text-ink",
                 slot.state === "free" && "border border-line text-ink",
                 slot.state === "booked" && "bg-surface text-ink-soft line-through",
               )}
             >
-              {slot.label}
+              {f.clockHour(slot.hour)}
             </li>
           ))}
         </ul>
@@ -95,8 +81,8 @@ function BookingTicket({ step }: { step: number }) {
       <Reveal show={step >= 2}>
         <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl bg-surface px-4 py-3">
           <div className="min-w-0">
-            <p className="font-semibold">৳2,000 with bKash</p>
-            <p className="text-sm text-ink-soft">Checked with SSLCommerz</p>
+            <p className="font-semibold">{text.paidWith}</p>
+            <p className="text-sm text-ink-soft">{text.checked}</p>
           </div>
           <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 shrink-0 text-ink">
             <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" />
@@ -105,21 +91,21 @@ function BookingTicket({ step }: { step: number }) {
       </Reveal>
 
       <Reveal show={step >= 3}>
-        <p className="mt-5 font-semibold">The owner approved it. See you on the pitch.</p>
+        <p className="mt-5 font-semibold">{text.approved}</p>
       </Reveal>
 
-      <ol className="mt-6 grid grid-cols-4 gap-1.5" aria-label="Progress">
+      <ol className="mt-6 grid grid-cols-4 gap-1.5" aria-label={text.progress}>
         {steps.map((item, index) => (
           <li key={item.title} className="h-1.5 overflow-hidden rounded-full bg-surface">
             <motion.span
               initial={false}
               animate={{ scaleX: index <= step ? 1 : 0 }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="block h-full origin-left bg-ink"
+              className="block h-full origin-left bg-pitch"
             />
             <span className="sr-only">
               {item.title}
-              {index <= step ? " done" : ""}
+              {index <= step ? ` ${text.done}` : ""}
             </span>
           </li>
         ))}
@@ -129,35 +115,34 @@ function BookingTicket({ step }: { step: number }) {
 }
 
 export function HowItWorks() {
+  const { t, f } = useI18n();
   const [active, setActive] = useState(0);
 
   return (
     <section aria-labelledby="how-title" className="shell py-16 md:py-28">
       <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16">
         <div>
-          <SectionHeading id="how-title" title="From sentence to kickoff">
-            One booking, four steps. Watch it change as you go.
+          <SectionHeading id="how-title" title={t.home.how.title}>
+            {t.home.how.text}
           </SectionHeading>
 
           <ol className="mt-10 flex flex-col gap-12 lg:mt-4 lg:gap-0">
-            {steps.map((step, index) => (
+            {t.home.how.steps.map((step, index) => (
               <motion.li
                 key={step.title}
                 onViewportEnter={() => setActive(index)}
                 viewport={{ margin: "-49% 0px -50% 0px" }}
                 className={cn(
-                  "flex flex-col gap-5 transition-opacity duration-300 lg:min-h-[42svh] lg:justify-center",
+                  "flex flex-col gap-5 transition-opacity duration-300 lg:min-h-[34svh] lg:justify-center",
                   active !== index && "lg:opacity-40",
                 )}
               >
                 <div className="flex items-baseline gap-4">
-                  <span aria-hidden="true" className="text-lg font-semibold text-sage">
-                    {index + 1}
+                  <span aria-hidden="true" className="font-display text-2xl font-semibold text-pitch">
+                    {f.num(index + 1)}
                   </span>
                   <div className="min-w-0 [overflow-wrap:anywhere]">
-                    <h3 className="font-display text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.05] font-bold tracking-[-0.025em]">
-                      {step.title}
-                    </h3>
+                    <h3 className="title-md">{step.title}</h3>
                     <p className="mt-3 max-w-md text-lg text-ink-soft">{step.text}</p>
                   </div>
                 </div>
@@ -170,7 +155,7 @@ export function HowItWorks() {
         </div>
 
         <div className="hidden lg:block">
-          <div className="sticky top-24 flex h-[calc(100svh-8rem)] max-h-[48rem] items-center justify-center overflow-hidden rounded-3xl bg-night p-10">
+          <div className="sticky top-24 flex h-[calc(100svh-8rem)] max-h-[48rem] items-center justify-center overflow-hidden rounded-2xl bg-night p-10">
             <Image
               src={photos.cornerFlag.image}
               alt=""
@@ -179,7 +164,7 @@ export function HowItWorks() {
               sizes="(min-width: 1280px) 680px, 55vw"
               className="object-cover object-[42%_center]"
             />
-            <div className="absolute inset-0 bg-night/30" />
+            <div className="absolute inset-0 bg-linear-to-t from-pitch-deep/80 to-pitch-deep/20" />
             <div className="relative w-full max-w-sm">
               <BookingTicket step={active} />
             </div>

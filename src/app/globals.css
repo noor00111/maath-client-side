@@ -1,21 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #2f3b27;
-  --color-ink-soft: #4e5e42;
-  --color-night: #141a11;
+  --color-ink: #1b2a1e;
+  --color-ink-soft: #536257;
+  --color-night: #0c1a11;
+  --color-pitch: #1f6b3f;
+  --color-pitch-dark: #17532f;
+  --color-pitch-deep: #0f3522;
+  --color-mint: #e2f0da;
   --color-sage: #7b9268;
   --color-sage-soft: #9cb687;
   --color-lime: #f2f098;
   --color-lime-deep: #e4e16f;
-  --color-surface: #f3f4f1;
-  --color-line: #e2e5de;
+  --color-sun: #f4b63f;
+  --color-surface: #f4f7f1;
+  --color-line: #dfe7da;
   --color-danger: #b42318;
+  --shadow-card: 0 1px 2px rgb(12 26 17 / 0.04), 0 8px 24px -16px rgb(12 26 17 / 0.18);
+  --shadow-float: 0 32px 64px -28px rgb(12 26 17 / 0.45);
 }
 
 @theme inline {
-  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
 }
 
 @utility shell {
@@ -25,15 +32,102 @@
   padding-inline: clamp(1rem, 4vw, 2.5rem);
 }
 
+@utility title-xl {
+  font-family: var(--font-heading);
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  font-weight: 600;
+  line-height: var(--title-leading);
+  letter-spacing: var(--title-tracking);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+@utility title-lg {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: 600;
+  line-height: var(--title-leading);
+  letter-spacing: var(--title-tracking);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+@utility title-md {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 3vw, 2.375rem);
+  font-weight: 600;
+  line-height: var(--title-leading);
+  letter-spacing: var(--title-tracking);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+@utility title-sm {
+  font-family: var(--font-heading);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+@utility figure-lg {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: var(--title-tracking);
+}
+
+@utility card {
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+  background-color: #ffffff;
+  box-shadow: var(--shadow-card);
+}
+
+@utility floodlit {
+  background-color: var(--color-pitch-deep);
+  background-image:
+    radial-gradient(50rem 26rem at 88% -12%, rgb(156 182 135 / 0.55), transparent 70%),
+    radial-gradient(38rem 24rem at -6% 112%, rgb(242 240 152 / 0.26), transparent 70%),
+    linear-gradient(135deg, var(--color-pitch-dark), var(--color-pitch-deep) 60%, var(--color-night));
+}
+
 @layer base {
+  :root {
+    --font-body: var(--font-instrument), var(--font-anek-bangla), ui-sans-serif, system-ui, sans-serif;
+    --font-heading: var(--font-anek-latin), var(--font-anek-bangla), ui-sans-serif, system-ui, sans-serif;
+    --title-leading: 1.06;
+    --title-tracking: -0.02em;
+  }
+
+  :root:lang(bn) {
+    --font-body: var(--font-anek-bangla), ui-sans-serif, system-ui, sans-serif;
+    --font-heading: var(--font-anek-bangla), ui-sans-serif, system-ui, sans-serif;
+    --title-leading: 1.28;
+    --title-tracking: 0;
+  }
+
   html {
     background-color: #ffffff;
     color: var(--color-ink);
     scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    font-family: var(--font-sans);
+    font-family: var(--font-body);
+  }
+
+  a,
+  button,
+  select,
+  label {
+    touch-action: manipulation;
+  }
+
+  dialog {
+    overscroll-behavior: contain;
   }
 
   ::selection {
@@ -42,8 +136,17 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 2px solid var(--color-pitch);
     outline-offset: 3px;
+  }
+
+  .floodlit :focus-visible,
+  .bg-pitch-deep :focus-visible {
+    outline-color: var(--color-lime);
+  }
+
+  .floodlit .card :focus-visible {
+    outline-color: var(--color-pitch);
   }
 
   @media (prefers-reduced-motion: reduce) {

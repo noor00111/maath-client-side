@@ -2,9 +2,9 @@ import { cn } from "@/lib/cn";
 import type { Sport } from "../turf.types";
 
 const tones: Record<Sport, string> = {
-  football: "bg-sage text-white",
+  football: "bg-pitch text-white",
   cricket: "bg-sage-soft text-ink",
-  badminton: "bg-ink text-lime",
+  badminton: "bg-pitch-deep text-lime",
   basketball: "bg-lime text-ink",
 };
 

@@ -1,34 +1,49 @@
 "use client";
 
+import { Avatar } from "@/components/ui/Avatar";
 import { useAuth } from "@/features/auth/useAuth";
-import { roleLabel } from "./DashboardShell";
+import { useI18n } from "@/i18n/LanguageProvider";
+import { cn } from "@/lib/cn";
+import { Panel } from "./Panel";
 
-const joined = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
-
-export function AccountCard() {
+export function AccountCard({ wide = false }: { wide?: boolean }) {
+  const { t, f } = useI18n();
   const { user } = useAuth();
   if (!user) return null;
 
   const rows = [
-    { label: "Email", value: user.email },
-    { label: "Account type", value: roleLabel[user.role] },
-    { label: "Signs in with", value: user.provider === "GOOGLE" ? "Google" : "Email and password" },
-    { label: "Member since", value: joined.format(new Date(user.createdAt)) },
+    { label: t.dashboard.accountType, value: t.roles[user.role] },
+    { label: t.dashboard.signsInWith, value: user.provider === "GOOGLE" ? "Google" : t.dashboard.emailAndPassword },
+    { label: t.dashboard.memberSince, value: f.date(user.createdAt) },
   ];
 
   return (
-    <section aria-labelledby="account-title" className="rounded-3xl bg-white p-6 sm:p-8">
-      <h2 id="account-title" className="text-xl font-semibold">
-        Your account
-      </h2>
-      <dl className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2">
-        {rows.map((row) => (
-          <div key={row.label} className="min-w-0">
-            <dt className="text-sm text-ink-soft">{row.label}</dt>
-            <dd className="font-semibold [overflow-wrap:anywhere]">{row.value}</dd>
+    <Panel title={t.dashboard.account}>
+      <div className={cn("flex flex-col gap-5", wide && "lg:flex-row lg:items-center lg:justify-between lg:gap-10")}>
+        <div className="flex min-w-0 items-center gap-4">
+          <Avatar name={user.name} className="size-13 text-lg" />
+          <div className="min-w-0">
+            <p className="font-semibold [overflow-wrap:anywhere]">{user.name}</p>
+            <p className="text-ink-soft [overflow-wrap:anywhere]">{user.email}</p>
           </div>
-        ))}
-      </dl>
-    </section>
+        </div>
+        <dl
+          className={cn(
+            "flex flex-col divide-y divide-line border-t border-line",
+            wide && "lg:flex-row lg:gap-10 lg:divide-y-0 lg:border-t-0",
+          )}
+        >
+          {rows.map((row) => (
+            <div
+              key={row.label}
+              className={cn("flex flex-wrap justify-between gap-x-4 py-3 last:pb-0", wide && "lg:flex-col lg:py-0")}
+            >
+              <dt className="text-ink-soft">{row.label}</dt>
+              <dd className="font-semibold">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </Panel>
   );
 }

@@ -1,87 +1,84 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useI18n } from "@/i18n/LanguageProvider";
+import { useAppPath } from "@/i18n/useAppPath";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { FilterTabs } from "@/components/ui/FilterTabs";
 import { Pagination } from "@/components/ui/Pagination";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { hourRange, statusLabel } from "@/features/bookings/booking.options";
 import type { PaymentStatus } from "@/features/bookings/booking.types";
 import { DashboardHeading } from "@/features/dashboard/DashboardHeading";
 import { errorMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { formatDateTime, formatDay } from "@/lib/dates";
-import { formatTaka } from "@/lib/format";
-import { paymentStatusLabel, refundDue } from "../payment.options";
+import { paymentStatuses, refundDue } from "../payment.options";
 import type { AdminPayment, PaymentFilters } from "../payment.types";
 import { useAllPayments } from "../usePayments";
 
-const tabs: { label: string; status?: PaymentStatus; refundDue?: boolean }[] = [
-  { label: "All" },
-  { label: "Paid", status: "VALID" },
-  { label: "Refund due", refundDue: true },
-  { label: "Started", status: "INITIATED" },
-  { label: "Failed", status: "FAILED" },
-  { label: "Cancelled", status: "CANCELLED" },
-];
+type Tab = { label: string; status?: PaymentStatus; refundDue?: boolean };
 
 const tones: Record<PaymentStatus, string> = {
-  VALID: "bg-sage-soft/45 text-ink",
+  VALID: "bg-mint text-ink",
   INITIATED: "bg-surface text-ink",
   FAILED: "bg-danger/10 text-danger",
   CANCELLED: "bg-surface text-ink-soft",
 };
 
 function readStatus(value: string | null) {
-  return value && value in paymentStatusLabel ? (value as PaymentStatus) : undefined;
+  return paymentStatuses.find((status) => status === value);
 }
 
 function PaymentRow({ payment }: { payment: AdminPayment }) {
+  const { t, f } = useI18n();
   const owed = refundDue(payment.status, payment.booking.status);
 
   return (
-    <li className="flex flex-col gap-4 rounded-3xl bg-white p-5 sm:p-6">
+    <li className="card flex flex-col gap-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-2xl font-bold tracking-[-0.02em] tabular-nums">{formatTaka(payment.amount)}</p>
-          <p className="text-ink-soft [overflow-wrap:anywhere]">{payment.method ?? "No method yet"}</p>
+          <p className="text-2xl font-bold tabular-nums">{f.taka(payment.amount)}</p>
+          <p className="text-ink-soft [overflow-wrap:anywhere]">{payment.method ?? t.payments.noMethod}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {owed && (
-            <span className="rounded-full border-2 border-danger px-3 py-0.5 text-sm font-semibold text-danger">Refund due</span>
+            <span className="rounded-full border border-danger px-3 py-1 text-sm font-semibold text-danger">
+              {t.payments.refundDue}
+            </span>
           )}
           <span className={cn("rounded-full px-3 py-1 text-sm font-semibold", tones[payment.status])}>
-            {paymentStatusLabel[payment.status]}
+            {t.paymentStatus[payment.status]}
           </span>
         </div>
       </div>
 
       <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-3">
         <div className="min-w-0">
-          <dt className="text-sm text-ink-soft">Player</dt>
+          <dt className="text-sm text-ink-soft">{t.booking.player}</dt>
           <dd className="font-semibold [overflow-wrap:anywhere]">{payment.player.name}</dd>
           <dd className="text-sm text-ink-soft [overflow-wrap:anywhere]">{payment.player.email}</dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-sm text-ink-soft">Booking</dt>
+          <dt className="text-sm text-ink-soft">{t.payments.booking}</dt>
           <dd className="font-semibold [overflow-wrap:anywhere]">
             <Link href={`/turfs/${payment.booking.turf.slug}`} className="hover:underline hover:underline-offset-4">
               {payment.booking.turf.name}
             </Link>
           </dd>
           <dd className="text-sm text-ink-soft">
-            {formatDay(payment.booking.bookingDate)}, {hourRange(payment.booking.startHour)}.{" "}
-            {statusLabel[payment.booking.status]}
+            {f.day(payment.booking.bookingDate)}, {f.hourRange(payment.booking.startHour)} ·{" "}
+            {t.bookingStatus[payment.booking.status]}
           </dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-sm text-ink-soft">Transaction</dt>
+          <dt className="text-sm text-ink-soft">{t.payments.transaction}</dt>
           <dd className="font-mono text-sm [overflow-wrap:anywhere]">{payment.tranId}</dd>
           <dd className="text-sm text-ink-soft">
-            {payment.paidAt ? `Paid ${formatDateTime(payment.paidAt)}` : `Started ${formatDateTime(payment.createdAt)}`}
+            {payment.paidAt
+              ? t.payments.paidAt(f.dateTime(payment.paidAt))
+              : t.payments.startedAt(f.dateTime(payment.createdAt))}
           </dd>
         </div>
       </dl>
@@ -90,8 +87,9 @@ function PaymentRow({ payment }: { payment: AdminPayment }) {
 }
 
 export function AllPayments() {
+  const { t, f, count } = useI18n();
   const searchParams = useSearchParams();
-  const pathname = usePathname();
+  const pathname = useAppPath();
   const owedOnly = searchParams.get("refundDue") === "true";
   const status = owedOnly ? undefined : readStatus(searchParams.get("status"));
   const pageParam = Number(searchParams.get("page"));
@@ -108,17 +106,22 @@ export function AllPayments() {
     return query ? `${pathname}?${query}` : pathname;
   };
 
+  const tabs: Tab[] = [
+    { label: t.booking.all },
+    { label: t.paymentStatus.VALID, status: "VALID" },
+    { label: t.payments.refundDue, refundDue: true },
+    { label: t.paymentStatus.INITIATED, status: "INITIATED" },
+    { label: t.paymentStatus.FAILED, status: "FAILED" },
+    { label: t.paymentStatus.CANCELLED, status: "CANCELLED" },
+  ];
   const activeTab = tabs.find((tab) => tab.status === status && Boolean(tab.refundDue) === owedOnly) ?? tabs[0];
 
   return (
     <div className="flex flex-col gap-8">
-      <DashboardHeading
-        title="Payments"
-        description="Every SSLCommerz payment, checked by the server before a booking counts as paid. Refund due means the player paid but won't play."
-      />
+      <DashboardHeading title={t.payments.title} description={t.payments.text} />
 
       <FilterTabs
-        label="Filter payments"
+        label={t.payments.filter}
         tabs={tabs.map((tab) => ({
           label: tab.label,
           href: hrefFor({ status: tab.status, refundDue: tab.refundDue }),
@@ -127,32 +130,30 @@ export function AllPayments() {
       />
 
       {isPending ? (
-        <div aria-busy="true" aria-label="Loading payments" className="flex flex-col gap-4">
-          <Skeleton className="h-44 rounded-3xl" />
-          <Skeleton className="h-44 rounded-3xl" />
+        <div aria-busy="true" aria-label={t.payments.loading} className="flex flex-col gap-4">
+          <Skeleton className="h-44 rounded-2xl" />
+          <Skeleton className="h-44 rounded-2xl" />
         </div>
       ) : isError ? (
-        <ErrorState message={errorMessage(error, "We couldn't load the payments.")} onRetry={() => refetch()} />
+        <ErrorState message={errorMessage(error, t.payments.loadFailed)} onRetry={() => refetch()} />
       ) : data.payments.length === 0 ? (
         data.meta.total > 0 ? (
           <EmptyState
-            title="This page is empty"
-            message={`There are only ${data.meta.totalPages} pages.`}
-            action={<ButtonLink href={hrefFor(filters)}>Go to the first page</ButtonLink>}
+            title={t.common.emptyPage}
+            message={t.common.onlyPages(f.num(data.meta.totalPages))}
+            action={<ButtonLink href={hrefFor(filters)}>{t.common.firstPage}</ButtonLink>}
           />
         ) : (
           <EmptyState
-            title={activeTab === tabs[0] ? "No payments yet" : `Nothing in “${activeTab.label}”`}
-            message={
-              owedOnly ? "Nobody is waiting for money back." : "Payments show up here when players press Pay on a held booking."
-            }
-            action={activeTab === tabs[0] ? undefined : <ButtonLink href={pathname}>See all payments</ButtonLink>}
+            title={activeTab === tabs[0] ? t.payments.empty : t.booking.nothingIn(activeTab.label)}
+            message={owedOnly ? t.payments.noRefunds : t.payments.emptyText}
+            action={activeTab === tabs[0] ? undefined : <ButtonLink href={pathname}>{t.payments.seeAll}</ButtonLink>}
           />
         )
       ) : (
         <>
           <p aria-live="polite" className="font-semibold">
-            {data.meta.total} {data.meta.total === 1 ? "payment" : "payments"}
+            {count("payment", data.meta.total)}
           </p>
           <ul className={cn("flex flex-col gap-4 transition-opacity", isPlaceholderData && "opacity-60")}>
             {data.payments.map((payment) => (

@@ -1,9 +1,10 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo } from "react";
+import { useAppPath } from "@/i18n/useAppPath";
 import { AREAS, SORTS, SPORTS } from "./turf.options";
-import type { Sport, TurfFilters, TurfSort } from "./turf.types";
+import type { TurfFilters } from "./turf.types";
 
 type FilterKey = Exclude<keyof TurfFilters, "page">;
 
@@ -22,12 +23,12 @@ export function readFilters(params: URLSearchParams): TurfFilters {
 
   return {
     search: params.get("search")?.trim().slice(0, 100) || undefined,
-    sport: SPORTS.some((option) => option.value === sport) ? (sport as Sport) : undefined,
+    sport: SPORTS.find((option) => option === sport),
     area: area && AREAS.includes(area) ? area : undefined,
     minPrice: wholeNumber(params.get("minPrice")),
     maxPrice: wholeNumber(params.get("maxPrice")),
     lights: lights === "true" ? true : lights === "false" ? false : undefined,
-    sort: SORTS.some((option) => option.value === sort) ? (sort as TurfSort) : "newest",
+    sort: SORTS.find((option) => option === sort) ?? "newest",
     page: page && page > 0 ? page : 1,
   };
 }
@@ -40,7 +41,7 @@ export function countActive(filters: TurfFilters) {
 
 export function useTurfFilters() {
   const searchParams = useSearchParams();
-  const pathname = usePathname();
+  const pathname = useAppPath();
   const router = useRouter();
 
   const filters = useMemo(() => readFilters(new URLSearchParams(searchParams.toString())), [searchParams]);

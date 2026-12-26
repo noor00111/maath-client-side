@@ -1,4 +1,5 @@
 import { useId, type ComponentProps } from "react";
+import { useI18n } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/cn";
 
 type Option = {
@@ -13,6 +14,7 @@ type SelectProps = ComponentProps<"select"> & {
 };
 
 export function Select({ label, options, error, id, className, ...props }: SelectProps) {
+  const { known } = useI18n();
   const generatedId = useId();
   const selectId = id ?? generatedId;
   const errorId = `${selectId}-error`;
@@ -28,8 +30,8 @@ export function Select({ label, options, error, id, className, ...props }: Selec
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           className={cn(
-            "h-12 w-full appearance-none rounded-2xl border-2 bg-white pr-10 pl-4 text-base text-ink",
-            error ? "border-danger" : "border-line focus:border-ink",
+            "h-12 w-full appearance-none rounded-xl border bg-white pr-10 pl-4 text-base text-ink",
+            error ? "border-danger" : "border-line focus:border-pitch",
             className,
           )}
           {...props}
@@ -50,7 +52,7 @@ export function Select({ label, options, error, id, className, ...props }: Selec
       </div>
       {error && (
         <p id={errorId} className="text-sm text-danger">
-          {error}
+          {known(error)}
         </p>
       )}
     </div>

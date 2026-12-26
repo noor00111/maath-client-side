@@ -1,6 +1,6 @@
 # Maath - client
 
-The website for **Maath** (মাঠ, "playground" in Bangla), a turf and court booking app for Dhaka.
+The website for **Maath** (মাঠ), a turf and court booking app for Dhaka.
 
 In Dhaka, booking a football turf or a badminton court still happens over phone calls and Facebook messages. Players don't know which hours are free, owners lose track of who paid, and two teams sometimes show up for the same hour. Maath shows the real free hours, takes payment online through SSLCommerz, and lets the owner approve each booking. The server makes double booking impossible.
 
@@ -44,6 +44,7 @@ Every new account starts as a player. The register form has no role field, and t
 - A dashboard for each role, with its own menu, real stats and charts
 - Reviews after a played game, and a PDF receipt for every payment
 - Loading skeletons, empty states, error states with Try again, and a 404 page
+- English and Bangla, switched from the menu. Dates, hours, prices and error messages change too
 - Works on phones, and respects the reduced motion setting
 
 ## Tech stack
@@ -57,13 +58,6 @@ Every new account starts as a player. The register form has no role field, and t
 | Login | Firebase (Google popup only), jose (checks the JWT in `proxy.ts`) |
 | Other | Recharts, sonner |
 
-## Where the token is stored
-
-- The server puts the JWT in an `httpOnly` cookie named `token`. JavaScript can't read it, so an XSS bug can't steal it. It's never stored in `localStorage`
-- axios calls `/api/...` on this same site, and `next.config.ts` forwards those requests to the Render server. The browser only talks to one site, so the cookie is first-party, stays `SameSite=Lax` and works in every browser
-- `src/proxy.ts` reads the cookie on the server before a dashboard page loads. With no valid login, it sends you to `/login?redirect=...` and brings you back after login. With the wrong role, it sends you to your own dashboard
-- Because of that, reloading a private page works and never shows a 404
-- Firebase only proves that you own the Google account. The server checks that with `firebase-admin` and gives you the same JWT cookie as email login
 
 ## Run locally
 

@@ -11,6 +11,14 @@ import turfBanyanArena from "@/assets/photos/turf-banyan-arena.jpg";
 import turfRooftopSix from "@/assets/photos/turf-rooftop-six.jpg";
 import turfLongRoomNets from "@/assets/photos/turf-long-room-nets.jpg";
 import turfShuttleHouse from "@/assets/photos/turf-shuttle-house.jpg";
+import turfLakesideKickoff from "@/assets/photos/turf-lakeside-kickoff.jpg";
+import turfHalfCourtHoops from "@/assets/photos/turf-half-court-hoops.jpg";
+import turfNorthEndBox from "@/assets/photos/turf-north-end-box.jpg";
+import turfCornerKickClub from "@/assets/photos/turf-corner-kick-club.jpg";
+import turfSmashPoint from "@/assets/photos/turf-smash-point.jpg";
+import turfSatmasjidCourts from "@/assets/photos/turf-satmasjid-courts.jpg";
+import turfDohsFive from "@/assets/photos/turf-dohs-five.jpg";
+import turfLinkRoadBox from "@/assets/photos/turf-link-road-box.jpg";
 
 type License = "CC0 1.0" | "CC BY 2.0" | "CC BY 3.0" | "CC BY-SA 3.0" | "CC BY-SA 4.0";
 
@@ -116,5 +124,61 @@ export const photos = {
     author: "Ruturajpol",
     license: "CC BY-SA 4.0",
     source: `${commons}Badminton_Court_at_IITD.jpg`,
+  },
+  lakesideKickoff: {
+    image: turfLakesideKickoff,
+    alt: "Striped artificial turf pitch under floodlights at dusk",
+    author: "Nguyendinh Deptrai",
+    license: "CC0 1.0",
+    source: `${commons}Bong_da_mini.jpg`,
+  },
+  halfCourtHoops: {
+    image: turfHalfCourtHoops,
+    alt: "Outdoor basketball court painted green and yellow",
+    author: "Samos@Wikipedia Project",
+    license: "CC BY-SA 4.0",
+    source: `${commons}Outdoor_Basketball_Court_in_Karlovasi,_Samos.jpg`,
+  },
+  northEndBox: {
+    image: turfNorthEndBox,
+    alt: "People playing cricket on a turf closed in by tall nets",
+    author: "Saiphani02",
+    license: "CC BY-SA 4.0",
+    source: `${commons}Cricket_nets_in_Vijayawada.jpg`,
+  },
+  cornerKickClub: {
+    image: turfCornerKickClub,
+    alt: "White goal on an artificial turf pitch at night",
+    author: "Tdorante10",
+    license: "CC BY-SA 4.0",
+    source: `${commons}Chelsea_Waterside_Pk_td_(2018-11-23)_94_-_Athletic_Field.jpg`,
+  },
+  smashPoint: {
+    image: turfSmashPoint,
+    alt: "Row of badminton courts in a large indoor hall",
+    author: "D3athSkulll",
+    license: "CC0 1.0",
+    source: `${commons}IIITM_Gwalior_indoor_sports_hall.png`,
+  },
+  satmasjidCourts: {
+    image: turfSatmasjidCourts,
+    alt: "Indoor wooden court marked for basketball and badminton",
+    author: "Lowran Samfapo",
+    license: "CC BY-SA 4.0",
+    source: `${commons}HK_SSP_LCK_%E8%8D%94%E6%9E%9D%E8%A7%92%E5%85%AC%E5%9C%92%E9%AB%94%E8%82%B2%E9%A4%A8_Lai_Chi_Kok_Sports_Centre_interior_basketball_court_Dec_2016_Lnv2_02.jpg`,
+  },
+  dohsFive: {
+    image: turfDohsFive,
+    alt: "Artificial turf pitch in daylight, seen from under a tree",
+    author: "Argoel2",
+    license: "CC0 1.0",
+    source: `${commons}Cancha_el_Lirio.jpg`,
+  },
+  linkRoadBox: {
+    image: turfLinkRoadBox,
+    alt: "Cricket nets over two artificial turf strips",
+    author: "SimonBillinton",
+    license: "CC BY-SA 4.0",
+    source: `${commons}Edward_Alleyn_Cricket_Club_Nets.jpg`,
   },
 } satisfies Record<string, Photo>;

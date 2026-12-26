@@ -9,6 +9,7 @@ export const turfFormSchema = z
     area: z.string().refine((area) => AREAS.includes(area), "Pick an area from the list"),
     address: z.string().trim().min(3, "Add a road or block").max(120, "Keep the address under 120 characters"),
     description: optionalText(1000),
+    descriptionBn: optionalText(1000),
     sports: z.array(z.enum(["football", "cricket", "badminton", "basketball"])).min(1, "Pick at least one sport"),
     surface: optionalText(40),
     size: optionalText(40),

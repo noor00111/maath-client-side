@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useI18n } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/cn";
 
 type PaginationProps = {
@@ -14,19 +15,20 @@ function pageList(page: number, totalPages: number) {
   return sorted.flatMap((item, index) => (index > 0 && item - sorted[index - 1] > 1 ? ["gap", item] : [item]));
 }
 
-const base = "inline-flex size-11 items-center justify-center rounded-full font-semibold transition-colors";
+const base = "inline-flex size-11 items-center justify-center rounded-xl font-semibold transition-colors";
 
 export function Pagination({ page, totalPages, hrefFor }: PaginationProps) {
+  const { t, f } = useI18n();
   if (totalPages <= 1) return null;
 
   return (
-    <nav aria-label="Pages" className="flex flex-wrap items-center justify-center gap-1.5">
+    <nav aria-label={t.common.pages} className="flex flex-wrap items-center justify-center gap-1.5">
       {page > 1 ? (
-        <Link href={hrefFor(page - 1)} className={cn(base, "w-auto px-4 hover:bg-white")}>
-          Previous
+        <Link href={hrefFor(page - 1)} className={cn(base, "w-auto px-4 hover:bg-mint")}>
+          {t.common.previous}
         </Link>
       ) : (
-        <span className={cn(base, "w-auto px-4 text-ink-soft/50")}>Previous</span>
+        <span className={cn(base, "w-auto px-4 text-ink-soft/50")}>{t.common.previous}</span>
       )}
       {pageList(page, totalPages).map((item, index) =>
         item === "gap" ? (
@@ -38,19 +40,19 @@ export function Pagination({ page, totalPages, hrefFor }: PaginationProps) {
             key={item}
             href={hrefFor(item as number)}
             aria-current={item === page ? "page" : undefined}
-            aria-label={`Page ${item}`}
-            className={cn(base, item === page ? "bg-ink text-white" : "hover:bg-white")}
+            aria-label={t.common.pageNumber(f.num(item as number))}
+            className={cn(base, item === page ? "bg-pitch text-white" : "hover:bg-mint")}
           >
-            {item}
+            {f.num(item as number)}
           </Link>
         ),
       )}
       {page < totalPages ? (
-        <Link href={hrefFor(page + 1)} className={cn(base, "w-auto px-4 hover:bg-white")}>
-          Next
+        <Link href={hrefFor(page + 1)} className={cn(base, "w-auto px-4 hover:bg-mint")}>
+          {t.common.next}
         </Link>
       ) : (
-        <span className={cn(base, "w-auto px-4 text-ink-soft/50")}>Next</span>
+        <span className={cn(base, "w-auto px-4 text-ink-soft/50")}>{t.common.next}</span>
       )}
     </nav>
   );

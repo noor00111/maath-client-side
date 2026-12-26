@@ -12,11 +12,11 @@ export function EmptyState({ title, message, action, className }: EmptyStateProp
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col items-start gap-3 rounded-3xl border-2 border-dashed border-line bg-white p-6 sm:p-8",
+        "flex min-w-0 flex-col items-start gap-3 rounded-2xl border border-dashed border-sage-soft bg-white p-6 sm:p-8",
         className,
       )}
     >
-      <h3 className="text-xl font-semibold">{title}</h3>
+      <h3 className="title-sm">{title}</h3>
       <p className="max-w-prose text-ink-soft">{message}</p>
       {action && <div className="mt-2">{action}</div>}
     </div>

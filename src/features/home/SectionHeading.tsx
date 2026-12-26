@@ -10,11 +10,11 @@ type SectionHeadingProps = {
 
 export function SectionHeading({ id, title, children, className }: SectionHeadingProps) {
   return (
-    <div className={cn("flex min-w-0 flex-col gap-3", className)}>
-      <h2 id={id} className="font-display font-bold tracking-[-0.025em] text-[clamp(2rem,4vw,3.5rem)] leading-[1.02] [overflow-wrap:anywhere]">
+    <div className={cn("flex min-w-0 flex-col gap-4", className)}>
+      <h2 id={id} className="title-lg">
         {title}
       </h2>
-      {children && <p className="max-w-xl text-lg text-ink-soft">{children}</p>}
+      {children && <p className="max-w-xl text-lg text-pretty opacity-75">{children}</p>}
     </div>
   );
 }

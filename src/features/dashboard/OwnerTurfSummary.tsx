@@ -5,57 +5,66 @@ import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { TurfImage } from "@/features/turfs/components/TurfImage";
 import { useMyTurfs } from "@/features/turfs/useTurfs";
+import { useI18n } from "@/i18n/LanguageProvider";
 import { errorMessage } from "@/lib/api";
+import { Panel } from "./Panel";
+import { PanelLink } from "./PanelLink";
 
 export function OwnerTurfSummary() {
+  const { t, f } = useI18n();
   const { data: turfs, isPending, isError, error, refetch } = useMyTurfs();
 
-  if (isPending) return <Skeleton className="h-40 rounded-3xl" />;
-  if (isError) return <ErrorState message={errorMessage(error, "We couldn't load your turfs.")} onRetry={() => refetch()} />;
+  if (isPending) return <Skeleton className="h-60" />;
+  if (isError) return <ErrorState message={errorMessage(error, t.myTurfs.loadFailed)} onRetry={() => refetch()} />;
 
   if (turfs.length === 0) {
     return (
       <EmptyState
-        title="No turfs yet"
-        message="Add your first turf. Once players book it, the requests and revenue show up here."
-        action={<ButtonLink href="/dashboard/owner/turfs/new">Add a turf</ButtonLink>}
+        title={t.myTurfs.empty}
+        message={t.owner.noTurfsText}
+        action={<ButtonLink href="/dashboard/owner/turfs/new">{t.myTurfs.add}</ButtonLink>}
       />
     );
   }
 
   const listed = turfs.filter((turf) => turf.isActive).length;
-  const stats = [
-    { label: "Turfs", value: turfs.length },
-    { label: "Listed", value: listed },
-    { label: "Hidden", value: turfs.length - listed },
-  ];
 
   return (
-    <section aria-labelledby="turfs-title" className="flex flex-col gap-6 rounded-3xl bg-white p-6 sm:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 id="turfs-title" className="text-xl font-semibold">
-          Your turfs
-        </h2>
-        <ButtonLink href="/dashboard/owner/turfs" variant="outline">
-          Manage turfs
-        </ButtonLink>
-      </div>
-      <dl className="grid grid-cols-3 gap-4">
-        {stats.map((stat) => (
-          <div key={stat.label} className="rounded-2xl bg-surface p-4">
-            <dt className="text-sm text-ink-soft">{stat.label}</dt>
-            <dd className="text-3xl font-bold tracking-[-0.02em]">{stat.value}</dd>
-          </div>
+    <Panel
+      title={t.owner.turfs}
+      text={t.myTurfs.summary(f.num(listed), f.num(turfs.length - listed))}
+      action={<PanelLink href="/dashboard/owner/turfs">{t.owner.manage}</PanelLink>}
+    >
+      <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {turfs.slice(0, 4).map((turf) => (
+          <li key={turf.id}>
+            <Link
+              href={`/dashboard/owner/turfs/${turf.id}/edit`}
+              aria-label={t.myTurfs.editOne(turf.name)}
+              className="group flex h-full flex-col overflow-hidden rounded-xl border border-line transition-colors hover:border-pitch"
+            >
+              <span className="relative block aspect-[2/1] w-full overflow-hidden bg-surface">
+                <TurfImage
+                  src={turf.images[0]}
+                  alt=""
+                  sport={turf.sports[0] ?? "football"}
+                  sizes="(min-width: 1280px) 16rem, 50vw"
+                />
+              </span>
+              <span className="flex flex-1 flex-col p-3">
+                <span className="font-semibold [overflow-wrap:anywhere]">{turf.name}</span>
+                <span className="text-sm text-ink-soft">
+                  {f.taka(turf.pricePerHour)}
+                  {t.common.perHour}
+                  {!turf.isActive && ` · ${t.myTurfs.hidden}`}
+                </span>
+              </span>
+            </Link>
+          </li>
         ))}
-      </dl>
-      <p className="text-ink-soft">
-        Players&apos; bookings wait for you in{" "}
-        <Link href="/dashboard/owner/bookings" className="font-semibold text-ink underline underline-offset-4">
-          Booking requests
-        </Link>
-        .
-      </p>
-    </section>
+      </ul>
+    </Panel>
   );
 }

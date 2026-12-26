@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { useI18n } from "@/i18n/LanguageProvider";
 import { useDebouncedField } from "@/lib/useDebouncedField";
 
 type SearchFieldProps = {
@@ -11,6 +12,7 @@ type SearchFieldProps = {
 };
 
 export function SearchField({ value, onCommit, label, placeholder }: SearchFieldProps) {
+  const { t } = useI18n();
   const id = useId();
   const [text, setText] = useDebouncedField(value, onCommit, 350);
 
@@ -19,7 +21,7 @@ export function SearchField({ value, onCommit, label, placeholder }: SearchField
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
-      <div className="flex h-14 items-center gap-3 rounded-full border-2 border-line bg-white px-5 focus-within:border-ink">
+      <div className="flex h-13 items-center gap-3 rounded-xl border border-line bg-white px-4 focus-within:border-pitch focus-within:ring-3 focus-within:ring-mint">
         <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0 text-ink-soft">
           <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
           <path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -27,6 +29,7 @@ export function SearchField({ value, onCommit, label, placeholder }: SearchField
         <input
           id={id}
           type="search"
+          name="search"
           value={text}
           maxLength={100}
           autoComplete="off"
@@ -46,7 +49,7 @@ export function SearchField({ value, onCommit, label, placeholder }: SearchField
             }}
             className="shrink-0 rounded-full px-2 py-1 text-sm font-semibold text-ink-soft hover:text-ink"
           >
-            Clear
+            {t.common.clear}
           </button>
         )}
       </div>

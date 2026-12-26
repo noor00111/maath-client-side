@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useI18n } from "@/i18n/LanguageProvider";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -13,15 +14,16 @@ import { TurfForm, turfToValues } from "./TurfForm";
 import { DashboardHeading } from "@/features/dashboard/DashboardHeading";
 
 export function EditTurf({ id }: { id: string }) {
+  const { t } = useI18n();
   const { data: turf, isPending, isError, error, refetch } = useMyTurf(id);
   const update = useUpdateTurf();
   const router = useRouter();
 
   if (isPending) {
     return (
-      <div aria-busy="true" aria-label="Loading turf" className="flex max-w-3xl flex-col gap-6">
+      <div aria-busy="true" aria-label={t.turfs.loadingOne} className="flex max-w-3xl flex-col gap-6">
         <Skeleton className="h-12 w-72 max-w-full" />
-        <Skeleton className="h-80 rounded-3xl" />
+        <Skeleton className="h-80 rounded-2xl" />
       </div>
     );
   }
@@ -30,26 +32,26 @@ export function EditTurf({ id }: { id: string }) {
     const status = errorStatus(error);
     return status === 404 || status === 403 ? (
       <EmptyState
-        title="We couldn't find this turf"
-        message="It isn't one of your turfs, or it was deleted."
-        action={<ButtonLink href="/dashboard/owner/turfs">Back to my turfs</ButtonLink>}
+        title={t.turfs.notFound}
+        message={t.myTurfs.notYours}
+        action={<ButtonLink href="/dashboard/owner/turfs">{t.myTurfs.back}</ButtonLink>}
       />
     ) : (
-      <ErrorState message={errorMessage(error, "We couldn't load this turf.")} onRetry={() => refetch()} />
+      <ErrorState message={errorMessage(error, t.turfs.loadOneFailed)} onRetry={() => refetch()} />
     );
   }
 
   return (
     <div className="flex max-w-3xl flex-col gap-8">
-      <DashboardHeading title={`Edit ${turf.name}`} description="Changes show up for players straight away." />
+      <DashboardHeading title={t.myTurfs.editOne(turf.name)} description={t.myTurfs.editText} />
       <TurfForm
         key={turf.updatedAt}
         initialValues={turfToValues(turf)}
-        submitLabel="Save changes"
-        pendingLabel="Saving..."
+        submitLabel={t.common.saveChanges}
+        pendingLabel={t.common.saving}
         onSubmit={async (values) => {
           const saved = await update.mutateAsync({ id: turf.id, payload: toPayload(values) });
-          toast.success(`${saved.name} is saved`);
+          toast.success(t.myTurfs.saved(saved.name));
           router.push("/dashboard/owner/turfs");
         }}
       />

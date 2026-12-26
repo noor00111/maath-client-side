@@ -2,9 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
+import { useI18n } from "@/i18n/LanguageProvider";
 import { Button } from "@/components/ui/Button";
-import { formatDay } from "@/lib/dates";
-import { hourRange } from "../booking.options";
 import type { PlayerBooking } from "../booking.types";
 import { toDetails, toValues } from "../booking.validation";
 import { useUpdateBooking } from "../useBookings";
@@ -16,6 +15,7 @@ type EditBookingDialogProps = {
 };
 
 export function EditBookingDialog({ booking, onClose }: EditBookingDialogProps) {
+  const { t, f } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const update = useUpdateBooking();
 
@@ -31,31 +31,31 @@ export function EditBookingDialog({ booking, onClose }: EditBookingDialogProps) 
       ref={dialogRef}
       onClose={onClose}
       aria-labelledby="edit-booking-title"
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-3xl bg-white p-0 text-ink backdrop:bg-night/60"
+      className="card m-auto w-[min(32rem,calc(100vw-2rem))] p-0 text-ink backdrop:bg-night/60"
     >
       {booking && (
         <div className="flex flex-col gap-5 p-6 sm:p-8">
           <div className="flex flex-col gap-1">
-            <h2 id="edit-booking-title" className="text-2xl font-semibold [overflow-wrap:anywhere]">
-              Edit your booking
+            <h2 id="edit-booking-title" className="title-sm [overflow-wrap:anywhere]">
+              {t.booking.edit}
             </h2>
             <p className="text-ink-soft">
-              {booking.turf.name}, {formatDay(booking.bookingDate)}, {hourRange(booking.startHour)}
+              {booking.turf.name}, {f.day(booking.bookingDate)}, {f.hourRange(booking.startHour)}
             </p>
           </div>
           <BookingDetailsForm
             key={booking.id}
             defaultValues={toValues(booking)}
-            submitLabel="Save changes"
-            pendingLabel="Saving..."
+            submitLabel={t.common.saveChanges}
+            pendingLabel={t.common.saving}
             onSubmit={async (values) => {
               await update.mutateAsync({ id: booking.id, details: toDetails(values) });
-              toast.success("Booking updated");
+              toast.success(t.booking.updated);
               onClose();
             }}
           >
             <Button variant="ghost" size="lg" onClick={onClose}>
-              Close
+              {t.common.close}
             </Button>
           </BookingDetailsForm>
         </div>

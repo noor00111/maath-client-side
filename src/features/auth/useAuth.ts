@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/LanguageProvider";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -33,30 +34,34 @@ function useSignedIn() {
 }
 
 export function useLogin() {
+  const { t } = useI18n();
   const signedIn = useSignedIn();
   return useMutation({
     mutationFn: authApi.login,
-    onSuccess: (user) => signedIn(user, `Welcome back, ${user.name.split(" ")[0]}`),
+    onSuccess: (user) => signedIn(user, t.auth.welcomeBack(user.name.split(" ")[0])),
   });
 }
 
 export function useRegister() {
+  const { t } = useI18n();
   const signedIn = useSignedIn();
   return useMutation({
     mutationFn: authApi.register,
-    onSuccess: (user) => signedIn(user, `Welcome to Maath, ${user.name.split(" ")[0]}`),
+    onSuccess: (user) => signedIn(user, t.auth.welcome(user.name.split(" ")[0])),
   });
 }
 
 export function useGoogleLogin() {
+  const { t } = useI18n();
   const signedIn = useSignedIn();
   return useMutation({
     mutationFn: async () => authApi.loginWithGoogle(await getGoogleIdToken()),
-    onSuccess: (user) => signedIn(user, `Signed in as ${user.name.split(" ")[0]}`),
+    onSuccess: (user) => signedIn(user, t.auth.signedInAs(user.name.split(" ")[0])),
   });
 }
 
 export function useLogout() {
+  const { t } = useI18n();
   const queryClient = useQueryClient();
   const router = useRouter();
 
@@ -66,7 +71,7 @@ export function useLogout() {
       queryClient.setQueryData(meKey, null);
       queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== meKey[0] });
       router.replace("/");
-      toast("You're logged out");
+      toast(t.auth.loggedOut);
     },
   });
 }

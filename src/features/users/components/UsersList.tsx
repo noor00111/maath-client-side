@@ -1,8 +1,10 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useI18n } from "@/i18n/LanguageProvider";
+import { useAppPath } from "@/i18n/useAppPath";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -14,37 +16,31 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import type { Role } from "@/features/auth/auth.types";
 import { useAuth } from "@/features/auth/useAuth";
 import { DashboardHeading } from "@/features/dashboard/DashboardHeading";
-import { roleLabel } from "@/features/dashboard/DashboardShell";
+import { Avatar } from "@/components/ui/Avatar";
+import type { I18n } from "@/i18n";
 import { errorMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { useChangeRole, useChangeStatus, useUsers } from "../useUsers";
 import type { AdminUser, UserFilters, UserStatus } from "../user.types";
 
-const tabs: { label: string; role?: Role; status?: UserStatus }[] = [
-  { label: "Everyone" },
-  { label: "Players", role: "PLAYER" },
-  { label: "Owners", role: "OWNER" },
-  { label: "Admins", role: "ADMIN" },
-  { label: "Blocked", status: "BLOCKED" },
-];
+type Tab = { label: string; role?: Role; status?: UserStatus };
 
-const roleOptions = (["PLAYER", "OWNER", "ADMIN"] as const).map((role) => ({ value: role, label: roleLabel[role] }));
-
-const joined = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });
+const roles = ["PLAYER", "OWNER", "ADMIN"] as const;
 
 function readRole(value: string | null) {
-  return value === "PLAYER" || value === "OWNER" || value === "ADMIN" ? value : undefined;
+  return roles.find((role) => role === value);
 }
 
-function usage(user: AdminUser) {
+function usage(user: AdminUser, count: I18n["count"]) {
   const { turfs, bookings } = user._count;
   const parts = [];
-  if (turfs > 0 || user.role === "OWNER") parts.push(`${turfs} ${turfs === 1 ? "turf" : "turfs"}`);
-  if (bookings > 0 || user.role === "PLAYER") parts.push(`${bookings} ${bookings === 1 ? "booking" : "bookings"}`);
+  if (turfs > 0 || user.role === "OWNER") parts.push(count("turf", turfs));
+  if (bookings > 0 || user.role === "PLAYER") parts.push(count("booking", bookings));
   return parts.join(", ");
 }
 
 function RoleControl({ user }: { user: AdminUser }) {
+  const { t, known } = useI18n();
   const change = useChangeRole();
   const [role, setRole] = useState<Role>(user.role);
   const changed = role !== user.role;
@@ -53,10 +49,10 @@ function RoleControl({ user }: { user: AdminUser }) {
     change.mutate(
       { id: user.id, role },
       {
-        onSuccess: (updated) => toast.success(`${updated.name} is now ${updated.role === "ADMIN" ? "an" : "a"} ${roleLabel[updated.role].toLowerCase()}`),
+        onSuccess: (updated) => toast.success(t.users.nowRole(updated.name, updated.role)),
         onError: (error) => {
           setRole(user.role);
-          toast.error(errorMessage(error));
+          toast.error(known(errorMessage(error)));
         },
       },
     );
@@ -64,8 +60,8 @@ function RoleControl({ user }: { user: AdminUser }) {
   return (
     <div className="flex flex-col gap-2">
       <Select
-        label="Role"
-        options={roleOptions}
+        label={t.users.role}
+        options={roles.map((value) => ({ value, label: t.roles[value] }))}
         value={role}
         onChange={(event) => setRole(event.target.value as Role)}
         disabled={change.isPending}
@@ -73,10 +69,10 @@ function RoleControl({ user }: { user: AdminUser }) {
       {changed && (
         <div className="flex flex-wrap gap-2">
           <Button onClick={save} disabled={change.isPending}>
-            {change.isPending ? "Saving..." : "Save role"}
+            {change.isPending ? t.common.saving : t.users.saveRole}
           </Button>
           <Button variant="ghost" onClick={() => setRole(user.role)} disabled={change.isPending}>
-            Cancel
+            {t.common.cancel}
           </Button>
         </div>
       )}
@@ -85,6 +81,7 @@ function RoleControl({ user }: { user: AdminUser }) {
 }
 
 function StatusControl({ user }: { user: AdminUser }) {
+  const { t, known } = useI18n();
   const change = useChangeStatus();
   const [confirming, setConfirming] = useState(false);
   const blocked = user.status === "BLOCKED";
@@ -94,8 +91,9 @@ function StatusControl({ user }: { user: AdminUser }) {
     change.mutate(
       { id: user.id, status },
       {
-        onSuccess: () => toast.success(status === "BLOCKED" ? `${firstName} is blocked` : `${firstName} can log in again`),
-        onError: (error) => toast.error(errorMessage(error)),
+        onSuccess: () =>
+          toast.success(status === "BLOCKED" ? t.users.isBlocked(firstName) : t.users.canLogIn(firstName)),
+        onError: (error) => toast.error(known(errorMessage(error))),
         onSettled: () => setConfirming(false),
       },
     );
@@ -103,7 +101,7 @@ function StatusControl({ user }: { user: AdminUser }) {
   if (blocked) {
     return (
       <Button variant="outline" onClick={() => setStatus("ACTIVE")} disabled={change.isPending}>
-        {change.isPending ? "Unblocking..." : "Unblock"}
+        {change.isPending ? t.users.unblocking : t.users.unblock}
       </Button>
     );
   }
@@ -111,16 +109,13 @@ function StatusControl({ user }: { user: AdminUser }) {
   if (confirming) {
     return (
       <div className="flex flex-col gap-2">
-        <p className="text-sm">
-          Block {firstName}? They&apos;re logged out on their next click
-          {user.role === "OWNER" ? ", and their turfs leave the listing" : ""}.
-        </p>
+        <p className="text-sm">{t.users.confirmBlock(firstName, user.role === "OWNER")}</p>
         <div className="flex flex-wrap gap-2">
           <Button variant="danger" onClick={() => setStatus("BLOCKED")} disabled={change.isPending}>
-            {change.isPending ? "Blocking..." : "Yes, block"}
+            {change.isPending ? t.users.blocking : t.users.yesBlock}
           </Button>
           <Button variant="ghost" onClick={() => setConfirming(false)}>
-            Keep
+            {t.users.keep}
           </Button>
         </div>
       </div>
@@ -129,40 +124,52 @@ function StatusControl({ user }: { user: AdminUser }) {
 
   return (
     <Button variant="ghostDanger" onClick={() => setConfirming(true)} className="self-start">
-      Block
+      {t.users.block}
     </Button>
   );
 }
 
 function UserRow({ user, isMe }: { user: AdminUser; isMe: boolean }) {
+  const { t, f, count } = useI18n();
   const blocked = user.status === "BLOCKED";
+  const used = usage(user, count);
 
   return (
-    <li className="grid gap-5 rounded-3xl bg-white p-5 sm:p-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] md:items-start">
-      <div className="flex min-w-0 flex-col gap-1">
-        <p className="flex flex-wrap items-center gap-2">
-          <span className="text-lg font-semibold [overflow-wrap:anywhere]">{user.name}</span>
-          {isMe && <span className="rounded-full bg-lime px-2.5 py-0.5 text-sm font-semibold">You</span>}
-          {blocked && <span className="rounded-full bg-danger/10 px-2.5 py-0.5 text-sm font-semibold text-danger">Blocked</span>}
-        </p>
-        <a href={`mailto:${user.email}`} className="text-ink-soft [overflow-wrap:anywhere] hover:underline hover:underline-offset-4">
-          {user.email}
-        </a>
-        <p className="text-sm text-ink-soft">
-          Joined {joined.format(new Date(user.createdAt))} with {user.provider === "GOOGLE" ? "Google" : "email"}
-          {usage(user) && `. ${usage(user)}`}
-        </p>
+    <li className="card grid gap-5 p-5 sm:p-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] md:items-start">
+      <div className="flex min-w-0 gap-4">
+        <Avatar name={user.name} />
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="flex flex-wrap items-center gap-2">
+            <span className="text-lg font-semibold [overflow-wrap:anywhere]">{user.name}</span>
+            {isMe && <span className="rounded-full bg-mint px-2.5 py-0.5 text-sm font-semibold">{t.users.you}</span>}
+            {blocked && (
+              <span className="rounded-full bg-danger/10 px-2.5 py-0.5 text-sm font-semibold text-danger">
+                {t.users.blocked}
+              </span>
+            )}
+          </p>
+          <a
+            href={`mailto:${user.email}`}
+            className="text-ink-soft [overflow-wrap:anywhere] hover:underline hover:underline-offset-4"
+          >
+            {user.email}
+          </a>
+          <p className="text-sm text-ink-soft">
+            {t.users.joined(f.date(user.createdAt), user.provider === "GOOGLE")}
+            {used && ` · ${used}`}
+          </p>
+        </div>
       </div>
 
       {isMe ? (
         <p className="text-sm text-ink-soft md:col-span-2">
-          {roleLabel[user.role]}. You can&apos;t change your own role or block yourself.
+          {t.roles[user.role]}. {t.users.self}
         </p>
       ) : (
         <>
           <RoleControl key={user.role} user={user} />
           <div className="flex flex-col gap-1.5">
-            <p className="text-sm font-semibold">Access</p>
+            <p className="text-sm font-semibold">{t.users.access}</p>
             <StatusControl key={user.status} user={user} />
           </div>
         </>
@@ -172,8 +179,9 @@ function UserRow({ user, isMe }: { user: AdminUser; isMe: boolean }) {
 }
 
 export function UsersList() {
+  const { t, f, count } = useI18n();
   const searchParams = useSearchParams();
-  const pathname = usePathname();
+  const pathname = useAppPath();
   const router = useRouter();
   const { user: me } = useAuth();
 
@@ -195,24 +203,28 @@ export function UsersList() {
     return query ? `${pathname}?${query}` : pathname;
   };
 
+  const tabs: Tab[] = [
+    { label: t.users.tabs.all },
+    { label: t.users.tabs.PLAYER, role: "PLAYER" },
+    { label: t.users.tabs.OWNER, role: "OWNER" },
+    { label: t.users.tabs.ADMIN, role: "ADMIN" },
+    { label: t.users.tabs.BLOCKED, status: "BLOCKED" },
+  ];
   const activeTab = tabs.find((tab) => tab.role === role && tab.status === status) ?? tabs[0];
 
   return (
     <div className="flex flex-col gap-8">
-      <DashboardHeading
-        title="Users"
-        description="Find anyone by name or email. Make a player a turf owner, or block an account. Changes work on the user's next click."
-      />
+      <DashboardHeading title={t.users.title} description={t.users.text} />
 
       <div className="flex flex-col gap-4">
         <SearchField
           value={search ?? ""}
           onCommit={(text) => router.replace(hrefFor({ search: text, role, status }), { scroll: false })}
-          label="Search users"
-          placeholder="Search by name or email"
+          label={t.users.search}
+          placeholder={t.users.searchHint}
         />
         <FilterTabs
-          label="Filter users"
+          label={t.users.filter}
           tabs={tabs.map((tab) => ({
             label: tab.label,
             href: hrefFor({ search, role: tab.role, status: tab.status }),
@@ -222,31 +234,31 @@ export function UsersList() {
       </div>
 
       {isPending ? (
-        <div aria-busy="true" aria-label="Loading users" className="flex flex-col gap-4">
-          <Skeleton className="h-32 rounded-3xl" />
-          <Skeleton className="h-32 rounded-3xl" />
-          <Skeleton className="h-32 rounded-3xl" />
+        <div aria-busy="true" aria-label={t.users.loading} className="flex flex-col gap-4">
+          <Skeleton className="h-32 rounded-2xl" />
+          <Skeleton className="h-32 rounded-2xl" />
+          <Skeleton className="h-32 rounded-2xl" />
         </div>
       ) : isError ? (
-        <ErrorState message={errorMessage(error, "We couldn't load the users.")} onRetry={() => refetch()} />
+        <ErrorState message={errorMessage(error, t.users.loadFailed)} onRetry={() => refetch()} />
       ) : data.users.length === 0 ? (
         data.meta.total > 0 ? (
           <EmptyState
-            title="This page is empty"
-            message={`There are only ${data.meta.totalPages} pages.`}
-            action={<ButtonLink href={hrefFor({ search, role, status })}>Go to the first page</ButtonLink>}
+            title={t.common.emptyPage}
+            message={t.common.onlyPages(f.num(data.meta.totalPages))}
+            action={<ButtonLink href={hrefFor({ search, role, status })}>{t.common.firstPage}</ButtonLink>}
           />
         ) : (
           <EmptyState
-            title={search ? `Nobody matches “${search}”` : `No ${activeTab.label.toLowerCase()} yet`}
-            message={search ? "Check the spelling, or search by email instead." : "People show up here as they sign up."}
-            action={search || role || status ? <ButtonLink href={pathname}>Show everyone</ButtonLink> : undefined}
+            title={search ? t.users.nobody(search) : t.users.noneIn}
+            message={search ? t.users.nobodyText : t.users.noneText}
+            action={search || role || status ? <ButtonLink href={pathname}>{t.users.showAll}</ButtonLink> : undefined}
           />
         )
       ) : (
         <>
           <p aria-live="polite" className="font-semibold">
-            {data.meta.total} {data.meta.total === 1 ? "person" : "people"}
+            {count("person", data.meta.total)}
           </p>
           <ul className={cn("flex flex-col gap-4 transition-opacity", isPlaceholderData && "opacity-60")}>
             {data.users.map((user) => (

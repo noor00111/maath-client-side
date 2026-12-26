@@ -5,7 +5,7 @@ export function Chip({ children, className }: { children: ReactNode; className?:
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full bg-surface px-3 py-1 text-sm font-medium text-ink",
+        "inline-flex items-center rounded-lg bg-surface px-2.5 py-1 text-sm font-medium text-ink",
         className,
       )}
     >

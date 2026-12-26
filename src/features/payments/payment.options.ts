@@ -2,12 +2,7 @@ import type { BookingStatus, PaymentStatus, PlayerBooking } from "@/features/boo
 
 const closed: BookingStatus[] = ["DECLINED", "CANCELLED", "EXPIRED"];
 
-export const paymentStatusLabel: Record<PaymentStatus, string> = {
-  INITIATED: "Started",
-  VALID: "Paid",
-  FAILED: "Failed",
-  CANCELLED: "Cancelled",
-};
+export const paymentStatuses: PaymentStatus[] = ["INITIATED", "VALID", "FAILED", "CANCELLED"];
 
 export function latestPayment(booking: PlayerBooking) {
   return booking.payments[0] ?? null;

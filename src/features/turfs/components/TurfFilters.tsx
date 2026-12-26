@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useId } from "react";
+import { useI18n } from "@/i18n/LanguageProvider";
 import { Select } from "@/components/ui/Select";
 import { AREAS, SPORTS } from "../turf.options";
 import type { TurfFilters as Filters } from "../turf.types";
@@ -11,12 +12,6 @@ type TurfFiltersProps = {
   filters: Filters;
   onChange: (changes: Partial<Omit<Filters, "page">>, options?: { replace?: boolean }) => void;
 };
-
-const lightOptions = [
-  { label: "Any", value: undefined },
-  { label: "With lights", value: true },
-  { label: "No lights", value: false },
-] as const;
 
 function toPrice(text: string) {
   return /^\d{1,6}$/.test(text) ? Number(text) : undefined;
@@ -29,7 +24,7 @@ function PriceField({ label, text, onText }: { label: string; text: string; onTe
       <label htmlFor={id} className="text-sm text-ink-soft">
         {label}
       </label>
-      <div className="flex h-12 items-center gap-1 rounded-2xl border-2 border-line bg-white px-3 focus-within:border-ink">
+      <div className="flex h-12 items-center gap-1 rounded-xl border border-line bg-white px-3 focus-within:border-pitch">
         <span aria-hidden="true" className="text-ink-soft">
           ৳
         </span>
@@ -47,6 +42,7 @@ function PriceField({ label, text, onText }: { label: string; text: string; onTe
 }
 
 export function TurfFilters({ filters, onChange }: TurfFiltersProps) {
+  const { t } = useI18n();
   const commitMin = useCallback(
     (text: string) => {
       const minPrice = toPrice(text);
@@ -72,50 +68,58 @@ export function TurfFilters({ filters, onChange }: TurfFiltersProps) {
 
   const min = toPrice(minText);
   const max = toPrice(maxText);
+  const lightOptions = [
+    { label: t.turfs.any, value: undefined },
+    { label: t.turfs.withLights, value: true },
+    { label: t.turfs.noLights, value: false },
+  ];
   const priceError = min !== undefined && max !== undefined && min > max;
 
   return (
     <div className="flex flex-col gap-7">
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-sm font-semibold">Sport</legend>
+        <legend className="mb-3 text-sm font-semibold">{t.turfs.sport}</legend>
         <div className="flex flex-wrap gap-2">
           <Pill pressed={!filters.sport} onClick={() => onChange({ sport: undefined })}>
-            All sports
+            {t.turfs.allSports}
           </Pill>
           {SPORTS.map((sport) => (
             <Pill
-              key={sport.value}
-              pressed={filters.sport === sport.value}
-              onClick={() => onChange({ sport: filters.sport === sport.value ? undefined : sport.value })}
+              key={sport}
+              pressed={filters.sport === sport}
+              onClick={() => onChange({ sport: filters.sport === sport ? undefined : sport })}
             >
-              {sport.label}
+              {t.sports[sport]}
             </Pill>
           ))}
         </div>
       </fieldset>
 
       <Select
-        label="Area"
+        label={t.turfs.area}
         value={filters.area ?? ""}
         onChange={(event) => onChange({ area: event.target.value || undefined })}
-        options={[{ value: "", label: "All areas" }, ...AREAS.map((area) => ({ value: area, label: area }))]}
+        options={[
+          { value: "", label: t.turfs.allAreas },
+          ...AREAS.map((area) => ({ value: area, label: t.areas[area] })),
+        ]}
       />
 
       <fieldset>
-        <legend className="mb-3 text-sm font-semibold">Price per hour</legend>
+        <legend className="mb-3 text-sm font-semibold">{t.turfs.pricePerHour}</legend>
         <div className="grid grid-cols-2 gap-3">
-          <PriceField label="From" text={minText} onText={setMinText} />
-          <PriceField label="To" text={maxText} onText={setMaxText} />
+          <PriceField label={t.turfs.from} text={minText} onText={setMinText} />
+          <PriceField label={t.turfs.to} text={maxText} onText={setMaxText} />
         </div>
         {priceError && (
           <p role="alert" className="mt-2 text-sm text-danger">
-            The first price should be lower than the second.
+            {t.turfs.priceError}
           </p>
         )}
       </fieldset>
 
       <fieldset>
-        <legend className="mb-3 text-sm font-semibold">Night lights</legend>
+        <legend className="mb-3 text-sm font-semibold">{t.turfs.nightLights}</legend>
         <div className="flex flex-wrap gap-2">
           {lightOptions.map((option) => (
             <Pill

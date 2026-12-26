@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/LanguageProvider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -14,6 +15,7 @@ import { useSaveReview } from "../useReviews";
 import { StarPicker } from "./StarPicker";
 
 function ReviewForm({ target, onClose }: { target: ReviewTarget; onClose: () => void }) {
+  const { t } = useI18n();
   const save = useSaveReview();
   const [formError, setFormError] = useState<string | null>(null);
   const editing = target.review !== null;
@@ -32,7 +34,7 @@ function ReviewForm({ target, onClose }: { target: ReviewTarget; onClose: () => 
     setFormError(null);
     try {
       await save.mutateAsync({ bookingId: target.bookingId, reviewId: target.review?.id ?? null, input: values });
-      toast.success(editing ? "Review updated" : "Thanks for the review");
+      toast.success(editing ? t.reviews.updated : t.reviews.thanks);
       onClose();
     } catch (error) {
       const serverErrors = fieldErrors(error);
@@ -49,22 +51,27 @@ function ReviewForm({ target, onClose }: { target: ReviewTarget; onClose: () => 
         control={control}
         name="rating"
         render={({ field, fieldState }) => (
-          <StarPicker name={field.name} value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
+          <StarPicker
+            name={field.name}
+            value={field.value}
+            onChange={field.onChange}
+            error={fieldState.error?.message}
+          />
         )}
       />
       <Textarea
-        label="What should other players know? (optional)"
-        hint="The pitch, the lights, the changing room, the staff. Up to 500 characters."
+        label={t.reviews.comment}
+        hint={t.reviews.commentHint}
         maxLength={500}
         error={errors.comment?.message}
         {...register("comment")}
       />
       <div className="flex flex-wrap gap-3">
         <Button type="submit" size="lg" disabled={isSubmitting}>
-          {isSubmitting ? "Saving..." : editing ? "Save changes" : "Post review"}
+          {isSubmitting ? t.common.saving : editing ? t.common.saveChanges : t.reviews.post}
         </Button>
         <Button variant="ghost" size="lg" onClick={onClose}>
-          Close
+          {t.common.close}
         </Button>
       </div>
     </form>
@@ -77,6 +84,7 @@ type ReviewDialogProps = {
 };
 
 export function ReviewDialog({ target, onClose }: ReviewDialogProps) {
+  const { t } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -91,13 +99,13 @@ export function ReviewDialog({ target, onClose }: ReviewDialogProps) {
       ref={dialogRef}
       onClose={onClose}
       aria-labelledby="review-title"
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-3xl bg-white p-0 text-ink backdrop:bg-night/60"
+      className="card m-auto w-[min(32rem,calc(100vw-2rem))] p-0 text-ink backdrop:bg-night/60"
     >
       {target && (
         <div className="flex flex-col gap-5 p-6 sm:p-8">
           <div className="flex flex-col gap-1">
-            <h2 id="review-title" className="text-2xl font-semibold [overflow-wrap:anywhere]">
-              {target.review ? "Edit your review" : "Rate this game"}
+            <h2 id="review-title" className="title-sm [overflow-wrap:anywhere]">
+              {target.review ? t.reviews.editTitle : t.reviews.rateTitle}
             </h2>
             <p className="text-ink-soft">
               {target.turfName}, {target.game}
